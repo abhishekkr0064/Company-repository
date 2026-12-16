@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Save } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
@@ -26,17 +26,13 @@ export default function AdminAnalyticsPage() {
     queryFn: () => apiRequest<AnalyticsData>('/admin/analytics'),
   });
 
-  const [ga4, setGa4] = useState('');
-  const [gtm, setGtm] = useState('');
-  const [gsc, setGsc] = useState('');
+  const [ga4Draft, setGa4] = useState<string | null>(null);
+  const [gtmDraft, setGtm] = useState<string | null>(null);
+  const [gscDraft, setGsc] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (data?.config) {
-      setGa4(data.config.ga4MeasurementId || '');
-      setGtm(data.config.gtmContainerId || '');
-      setGsc(data.config.gscVerificationCode || '');
-    }
-  }, [data]);
+  const ga4 = ga4Draft ?? data?.config?.ga4MeasurementId ?? '';
+  const gtm = gtmDraft ?? data?.config?.gtmContainerId ?? '';
+  const gsc = gscDraft ?? data?.config?.gscVerificationCode ?? '';
 
   const saveConfig = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   DndContext,
@@ -118,20 +118,27 @@ export default function PageBuilderPage() {
   });
 
   const [selectedPageId, setSelectedPageId] = useState<string>('');
-  const [sections, setSections] = useState<SectionBlock[]>([]);
-  const [selectedSectionId, setSelectedSectionId] = useState<string>('');
+  const [draftSectionsByPage, setDraftSectionsByPage] = useState<Record<string, SectionBlock[]>>({});
+  const [userSelectedSectionId, setSelectedSectionId] = useState<string>('');
   const [newType, setNewType] = useState('FeaturesGrid');
   const [saving, setSaving] = useState(false);
 
   const activePage = data?.items.find((p) => p._id === selectedPageId) || data?.items[0];
+  const activePageKey = activePage?._id || '__default__';
+  const sections: SectionBlock[] =
+    draftSectionsByPage[activePageKey] ?? (Array.isArray(activePage?.sections) ? activePage.sections : []);
+  const selectedSectionId =
+    sections.some((s) => s.id === userSelectedSectionId)
+      ? userSelectedSectionId
+      : sections[0]?.id || '';
 
-  useEffect(() => {
-    if (activePage) {
-      setSelectedPageId(activePage._id);
-      setSections(Array.isArray(activePage.sections) ? activePage.sections : []);
-      setSelectedSectionId(activePage.sections?.[0]?.id || '');
-    }
-  }, [activePage?._id]);
+  const setSections = (nextOrUpdater: SectionBlock[] | ((prev: SectionBlock[]) => SectionBlock[])) => {
+    setDraftSectionsByPage((prev) => {
+      const base = prev[activePageKey] ?? (Array.isArray(activePage?.sections) ? activePage.sections : []);
+      const next = typeof nextOrUpdater === 'function' ? nextOrUpdater(base) : nextOrUpdater;
+      return { ...prev, [activePageKey]: next };
+    });
+  };
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;

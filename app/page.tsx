@@ -1,5 +1,5 @@
 import { HomeSections } from '@/components/home/HomeSections';
-import { contentService } from '@/lib/api/services';
+import { contentService } from '@/lib/api/server-content';
 import { buildPageMetadata } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';

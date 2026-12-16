@@ -8,7 +8,7 @@ import {
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { Button } from '@/components/ui/button';
 import { PRODUCTS } from '@/data/products';
-import { contentService } from '@/lib/api/services';
+import { contentService } from '@/lib/api/server-content';
 import { buildPageMetadata } from '@/lib/seo';
 
 export const metadata = buildPageMetadata({

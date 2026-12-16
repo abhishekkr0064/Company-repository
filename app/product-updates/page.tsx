@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Check } from 'lucide-react';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
-import { contentService } from '@/lib/api/services';
+import { contentService } from '@/lib/api/server-content';
 import { buildPageMetadata } from '@/lib/seo';
 
 export const metadata = buildPageMetadata({

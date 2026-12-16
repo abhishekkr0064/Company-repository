@@ -90,60 +90,20 @@ export const ADMIN_SIDEBAR_ITEMS: SidebarNavItem[] = [
   { num: '30', label: 'Security Settings', href: '/admin/security', icon: Shield },
 ];
 
-export default function AdminShell({
-  title,
-  description,
-  actions,
-  children,
+function AdminSidebarBody({
+  pathname,
+  collapsed,
+  setCollapsed,
+  setMobileOpen,
+  logout,
 }: {
-  title: string;
-  description?: string;
-  actions?: React.ReactNode;
-  children: React.ReactNode;
+  pathname: string;
+  collapsed: boolean;
+  setCollapsed: React.Dispatch<React.SetStateAction<boolean>>;
+  setMobileOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  logout: () => Promise<void>;
 }) {
-  const pathname = usePathname();
-  const router = useRouter();
-  const { theme, toggleTheme } = useTheme();
-  const { user, loading, logout } = useAdminAuth();
-
-  const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [globalQuery, setGlobalQuery] = useState('');
-  const [notifOpen, setNotifOpen] = useState(false);
-
-  const { data: notifData } = useQuery({
-    queryKey: ['admin-notifications'],
-    queryFn: () =>
-      apiRequest<{
-        kpis?: { newLeads: number; demoRequests: number; jobApplications: number };
-        widgets?: { recentEnquiries?: Array<{ _id: string; fullName: string; topic?: string; type: string }> };
-      }>('/admin/dashboard?range=7d'),
-    enabled: Boolean(user),
-    staleTime: 30_000,
-  });
-
-  const matchingModules = useMemo(() => {
-    const q = globalQuery.trim().toLowerCase();
-    if (!q) return [];
-    return ADMIN_SIDEBAR_ITEMS.filter(
-      (item) => item.label.toLowerCase().includes(q) || item.num.includes(q)
-    ).slice(0, 6);
-  }, [globalQuery]);
-
-  if (loading || !user) {
-    return (
-      <div className="min-h-screen bg-[#F7F8FC] dark:bg-[#080B16] flex items-center justify-center">
-        <div className="space-y-3 text-center">
-          <div className="h-8 w-8 mx-auto rounded-full border-2 border-[#635BFF] border-t-transparent animate-spin" />
-          <p className="text-xs text-slate-500 dark:text-[#A1ABC3]">Verifying administrator session…</p>
-        </div>
-      </div>
-    );
-  }
-
-  const currentItem = ADMIN_SIDEBAR_ITEMS.find((i) => i.href === pathname);
-
-  const SidebarBody = () => (
+  return (
     <div className="flex h-full flex-col">
       <div className="flex h-16 items-center justify-between border-b border-slate-200 dark:border-white/10 px-4">
         <Link href="/admin" className="truncate">
@@ -198,6 +158,60 @@ export default function AdminShell({
       </nav>
     </div>
   );
+}
+
+export default function AdminShell({
+  title,
+  description,
+  actions,
+  children,
+}: {
+  title: string;
+  description?: string;
+  actions?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { theme, toggleTheme } = useTheme();
+  const { user, loading, logout } = useAdminAuth();
+
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [globalQuery, setGlobalQuery] = useState('');
+  const [notifOpen, setNotifOpen] = useState(false);
+
+  const { data: notifData } = useQuery({
+    queryKey: ['admin-notifications'],
+    queryFn: () =>
+      apiRequest<{
+        kpis?: { newLeads: number; demoRequests: number; jobApplications: number };
+        widgets?: { recentEnquiries?: Array<{ _id: string; fullName: string; topic?: string; type: string }> };
+      }>('/admin/dashboard?range=7d'),
+    enabled: Boolean(user),
+    staleTime: 30_000,
+  });
+
+  const matchingModules = useMemo(() => {
+    const q = globalQuery.trim().toLowerCase();
+    if (!q) return [];
+    return ADMIN_SIDEBAR_ITEMS.filter(
+      (item) => item.label.toLowerCase().includes(q) || item.num.includes(q)
+    ).slice(0, 6);
+  }, [globalQuery]);
+
+  if (loading || !user) {
+    return (
+      <div className="min-h-screen bg-[#F7F8FC] dark:bg-[#080B16] flex items-center justify-center">
+        <div className="space-y-3 text-center">
+          <div className="h-8 w-8 mx-auto rounded-full border-2 border-[#635BFF] border-t-transparent animate-spin" />
+          <p className="text-xs text-slate-500 dark:text-[#A1ABC3]">Verifying administrator session…</p>
+        </div>
+      </div>
+    );
+  }
+
+  const currentItem = ADMIN_SIDEBAR_ITEMS.find((i) => i.href === pathname);
 
   return (
     <div className="min-h-screen bg-[#F7F8FC] text-slate-900 dark:bg-[#080B16] dark:text-white flex">
@@ -209,7 +223,13 @@ export default function AdminShell({
         )}
       >
         <div className="sticky top-0 h-screen">
-          <SidebarBody />
+          <AdminSidebarBody
+            pathname={pathname}
+            collapsed={collapsed}
+            setCollapsed={setCollapsed}
+            setMobileOpen={setMobileOpen}
+            logout={logout}
+          />
         </div>
       </aside>
 
@@ -226,7 +246,13 @@ export default function AdminShell({
             >
               <X className="h-5 w-5" />
             </button>
-            <SidebarBody />
+            <AdminSidebarBody
+              pathname={pathname}
+              collapsed={false}
+              setCollapsed={setCollapsed}
+              setMobileOpen={setMobileOpen}
+              logout={logout}
+            />
           </aside>
         </div>
       )}

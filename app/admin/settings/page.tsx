@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Save } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
@@ -32,11 +32,8 @@ export default function AdminSettingsPage() {
     queryFn: () => apiRequest<SiteSettings>('/admin/settings'),
   });
 
-  const [form, setForm] = useState<SiteSettings | null>(null);
-
-  useEffect(() => {
-    if (data) setForm(data);
-  }, [data]);
+  const [draft, setForm] = useState<SiteSettings | null>(null);
+  const form = draft ?? data ?? null;
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();

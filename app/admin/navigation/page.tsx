@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Save, Trash2 } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
@@ -23,17 +23,21 @@ export default function AdminNavigationPage() {
   const qc = useQueryClient();
   const { toast } = useAdminAuth();
   const [location, setLocation] = useState('header');
-  const [items, setItems] = useState<NavItem[]>([]);
+  const [drafts, setDrafts] = useState<Record<string, NavItem[]>>({});
 
   const { data } = useQuery({
     queryKey: ['admin-navigation'],
     queryFn: () => apiRequest<{ items: NavMenuDoc[] }>('/admin/navigation'),
   });
 
-  useEffect(() => {
-    const found = data?.items.find((m) => m.location === location);
-    setItems(found?.items || []);
-  }, [data, location]);
+  const items = drafts[location] ?? data?.items.find((m) => m.location === location)?.items ?? [];
+
+  const setItems = (updater: (prev: NavItem[]) => NavItem[]) => {
+    setDrafts((prev) => {
+      const base = prev[location] ?? data?.items.find((m) => m.location === location)?.items ?? [];
+      return { ...prev, [location]: updater(base) };
+    });
+  };
 
   const handleSave = async () => {
     await apiRequest(`/admin/navigation/${location}`, { method: 'PUT', body: { items } });

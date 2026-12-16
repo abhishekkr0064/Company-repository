@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { contentService } from '@/lib/api/services';
+import { contentService } from '@/lib/api/server-content';
 import { PageSectionRenderer, type BuilderSection } from '@/components/cms/PageSectionRenderer';
 
 export const dynamic = 'force-dynamic';

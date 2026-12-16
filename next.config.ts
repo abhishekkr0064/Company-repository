@@ -9,11 +9,11 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: false,
   },
   serverExternalPackages: [
+    'express',
     'mongoose',
     'argon2',
     'mongodb-memory-server',
     'nodemailer',
-    'isomorphic-dompurify',
   ],
   images: {
     remotePatterns: [

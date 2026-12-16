@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { KeyRound, ShieldCheck, Trash2, Save } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
@@ -36,15 +36,11 @@ export default function AdminSecurityPage() {
       }>('/admin/settings'),
   });
 
-  const [turnstile, setTurnstile] = useState({ enabled: false, siteKey: '', secretKey: '' });
-  const [timeoutHours, setTimeoutHours] = useState(24);
+  const [turnstileDraft, setTurnstile] = useState<{ enabled: boolean; siteKey: string; secretKey: string } | null>(null);
+  const [timeoutDraft, setTimeoutHours] = useState<number | null>(null);
 
-  useEffect(() => {
-    if (settingsData?.turnstile) setTurnstile(settingsData.turnstile);
-    if (settingsData?.security?.sessionTimeoutHours) {
-      setTimeoutHours(settingsData.security.sessionTimeoutHours);
-    }
-  }, [settingsData]);
+  const turnstile = turnstileDraft ?? settingsData?.turnstile ?? { enabled: false, siteKey: '', secretKey: '' };
+  const timeoutHours = timeoutDraft ?? settingsData?.security?.sessionTimeoutHours ?? 24;
 
   const start2FA = async () => {
     const res = await apiRequest<{ qrDataUrl: string; secret: string }>('/auth/2fa/setup', {

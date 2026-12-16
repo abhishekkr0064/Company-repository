@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+storage/public/*
+!storage/public/.gitkeep
+storage/private/*
+!storage/private/.gitkeep
+*.log
+coverage/

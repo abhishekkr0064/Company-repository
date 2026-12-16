@@ -73,11 +73,12 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (pathname === '/admin/login') {
-      setLoading(false);
       return;
     }
     void refresh();
   }, [pathname, refresh]);
+
+  const effectiveLoading = pathname === '/admin/login' ? false : loading;
 
   const logout = useCallback(async () => {
     try {
@@ -103,7 +104,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <AdminAuthContext.Provider value={{ user, loading, refresh, logout, hasPerm, toast }}>
+    <AdminAuthContext.Provider value={{ user, loading: effectiveLoading, refresh, logout, hasPerm, toast }}>
       {children}
       <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm">
         {toasts.map((t) => (

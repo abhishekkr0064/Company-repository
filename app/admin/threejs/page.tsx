@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Save } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
@@ -17,6 +17,16 @@ interface ThreeSettings {
   mobileFallbackMode: 'auto' | 'always_static' | 'always_3d';
 }
 
+const DEFAULT_THREE_SETTINGS: ThreeSettings = {
+  enabled: true,
+  heroOrbSpeed: 1.0,
+  networkRotationSpeed: 1.0,
+  particleDensity: 100,
+  enableBloom: true,
+  respectReducedMotion: true,
+  mobileFallbackMode: 'auto',
+};
+
 export default function AdminThreeJsPage() {
   const { toast } = useAdminAuth();
   const { data } = useQuery({
@@ -24,19 +34,8 @@ export default function AdminThreeJsPage() {
     queryFn: () => apiRequest<{ threeSettings?: ThreeSettings }>('/admin/settings'),
   });
 
-  const [form, setForm] = useState<ThreeSettings>({
-    enabled: true,
-    heroOrbSpeed: 1.0,
-    networkRotationSpeed: 1.0,
-    particleDensity: 100,
-    enableBloom: true,
-    respectReducedMotion: true,
-    mobileFallbackMode: 'auto',
-  });
-
-  useEffect(() => {
-    if (data?.threeSettings) setForm(data.threeSettings);
-  }, [data]);
+  const [draft, setForm] = useState<ThreeSettings | null>(null);
+  const form = draft ?? data?.threeSettings ?? DEFAULT_THREE_SETTINGS;
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
