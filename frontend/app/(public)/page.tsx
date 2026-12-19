@@ -3,25 +3,28 @@ import { buildPageMetadata } from '@/lib/seo';
 import { blogService } from '@/services/blogService';
 import { pageService } from '@/services/pageService';
 import { productService } from '@/services/productService';
+import { settingsService } from '@/services/settingsService';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata = buildPageMetadata({
-  title: 'AVERIQO TECHNOLOGIES — Intelligent Products. Limitless Possibilities.',
+  title: 'AVERIQO TECHNOLOGIES — Smarter Software. Simpler Operations.',
   description:
-    'Product-driven technology company developing Scholastica ERP for schools and Workventory for workforce management.',
+    'From school administration to workforce management, AVERIQO brings people, processes and everyday operations together through Scholastica ERP and Workventory.',
   path: '/',
 });
 
 export default async function HomePage() {
-  const [products, blogs, faqs, statistics, caseStudies, testimonials] = await Promise.all([
-    productService.getProducts(),
-    blogService.getBlogs(),
-    pageService.getFaqs(),
-    pageService.getStatistics(),
-    pageService.getCaseStudies(),
-    pageService.getTestimonials(),
-  ]);
+  const [products, blogs, faqs, statistics, caseStudies, testimonials, siteConfig] =
+    await Promise.all([
+      productService.getProducts(),
+      blogService.getBlogs(),
+      pageService.getFaqs(),
+      pageService.getStatistics(),
+      pageService.getCaseStudies(),
+      pageService.getTestimonials(),
+      settingsService.getSiteConfig(),
+    ]);
 
   const faqJsonLd = {
     '@context': 'https://schema.org',
@@ -49,6 +52,7 @@ export default async function HomePage() {
         statistics={statistics}
         caseStudies={caseStudies}
         testimonials={testimonials}
+        homepage={siteConfig?.homepage}
       />
     </>
   );

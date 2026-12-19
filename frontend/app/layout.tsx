@@ -6,16 +6,9 @@ import { BRAND_CONFIG } from '@/data/site';
 import { getBaseUrl } from '@/lib/seo';
 import './globals.css';
 
-const spaceGrotesk = localFont({
-  src: '../public/fonts/space-grotesk.woff2',
-  weight: '500 700',
-  variable: '--font-space-grotesk',
-  display: 'swap',
-});
-
 const inter = localFont({
   src: '../public/fonts/inter.woff2',
-  weight: '400 600',
+  weight: '400 700',
   variable: '--font-inter',
   display: 'swap',
 });
@@ -32,27 +25,27 @@ const baseUrl = getBaseUrl();
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
   title: {
-    default: `${BRAND_CONFIG.companyName} — ${BRAND_CONFIG.tagline}`,
+    default: `${BRAND_CONFIG.companyName} — Smarter Software. Simpler Operations.`,
     template: `%s | ${BRAND_CONFIG.companyName}`,
   },
   description:
-    'AVERIQO TECHNOLOGIES builds intelligent SaaS software products for school ERP (Scholastica ERP) and workforce management (Workventory).',
+    'From school administration to workforce management, AVERIQO brings people, processes and everyday operations together through Scholastica ERP and Workventory.',
   alternates: {
     canonical: baseUrl,
   },
   openGraph: {
-    title: `${BRAND_CONFIG.companyName} — ${BRAND_CONFIG.tagline}`,
+    title: `${BRAND_CONFIG.companyName} — Smarter Software. Simpler Operations.`,
     description:
-      'Product-driven technology company developing Scholastica ERP and Workventory for schools and corporate enterprises.',
+      'Purpose-built software platforms: Scholastica ERP for schools and Workventory for workforce management.',
     url: baseUrl,
     siteName: BRAND_CONFIG.companyName,
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: `${BRAND_CONFIG.companyName} — ${BRAND_CONFIG.tagline}`,
+    title: `${BRAND_CONFIG.companyName} — Smarter Software. Simpler Operations.`,
     description:
-      'Product-driven technology company developing Scholastica ERP and Workventory.',
+      'Purpose-built software platforms: Scholastica ERP for schools and Workventory for workforce management.',
   },
 };
 
@@ -62,7 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     '@type': 'Organization',
     name: BRAND_CONFIG.companyName,
     url: baseUrl,
-    slogan: BRAND_CONFIG.tagline,
+    slogan: 'Smarter Software. Simpler Operations.',
     email: BRAND_CONFIG.supportEmail,
     sameAs: BRAND_CONFIG.socialLinks.map((s) => s.href),
   };
@@ -70,13 +63,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} dark`}
+      className={`${inter.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('averiqo-theme');if(t==='light'){document.documentElement.classList.remove('dark');}else{document.documentElement.classList.add('dark');}}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem('averiqo-theme');if(t==='dark'){document.documentElement.classList.add('dark');}else{document.documentElement.classList.remove('dark');}}catch(e){}})();`,
           }}
         />
         <script
@@ -84,7 +77,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
         />
       </head>
-      <body className="min-h-screen bg-[#F7F8FC] text-[#080B16] antialiased dark:bg-[#080B16] dark:text-white">
+      <body className="min-h-screen bg-[#FAFAFC] text-[#101114] antialiased dark:bg-[#08090D] dark:text-[#F5F6F8]">
         <AppProviders>
           <PublicShellWrapper>{children}</PublicShellWrapper>
         </AppProviders>

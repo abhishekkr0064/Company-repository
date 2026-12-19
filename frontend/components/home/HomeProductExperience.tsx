@@ -13,54 +13,56 @@ export function HomeProductExperience({ products }: { products: ProductData[] })
   if (!activeProduct) return null;
 
   return (
-    <div className="space-y-6">
-      {/* Platform Selector */}
-      <div className="flex flex-wrap items-center justify-center gap-2" role="tablist" aria-label="Select platform preview">
-        {products.map((product) => {
-          const isSelected = product.slug === activeProduct.slug;
-          return (
-            <button
-              key={product.id}
-              type="button"
-              role="tab"
-              aria-selected={isSelected}
-              onClick={() => setSelectedProductSlug(product.slug)}
-              className={cn(
-                'inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer',
-                isSelected
-                  ? 'border-transparent bg-slate-950 text-white dark:bg-white dark:text-[#080B16]'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-white/12 dark:bg-[#101426] dark:text-[#A1ABC3] dark:hover:text-white'
-              )}
-            >
-              <span
-                aria-hidden="true"
-                className="h-2.5 w-2.5 rounded-sm"
-                style={{ backgroundColor: product.accentColor }}
-              />
-              <span>{product.name}</span>
-            </button>
-          );
-        })}
+    <div className="space-y-8">
+      <div className="flex justify-center">
+        <div
+          className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-[#E7E8EE] bg-white p-1 dark:border-[#242730] dark:bg-[#111318]"
+          role="tablist"
+          aria-label="Select platform preview"
+        >
+          {products.map((product) => {
+            const isSelected = product.slug === activeProduct.slug;
+            return (
+              <button
+                key={product.id || product._id || product.slug}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => setSelectedProductSlug(product.slug)}
+                className={cn(
+                  'inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap shrink-0',
+                  isSelected
+                    ? 'bg-[#101114] text-white dark:bg-[#F5F6F8] dark:text-[#08090D]'
+                    : 'text-[#626875] hover:text-[#101114] dark:text-[#9CA3AF] dark:hover:text-[#F5F6F8]'
+                )}
+              >
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 rounded-full"
+                  style={{ backgroundColor: product.accentColor }}
+                />
+                <span>{product.name}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Animated Dashboard Switcher */}
       <AnimatePresence mode="wait">
         <motion.div
           key={activeProduct.slug}
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -10 }}
-          transition={{ duration: 0.22 }}
-          className="relative"
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+          className={cn(
+            'mx-auto max-w-5xl rounded-3xl p-2 sm:p-5',
+            activeProduct.themeKey === 'scholastica'
+              ? 'product-stage-blue'
+              : 'product-stage-emerald'
+          )}
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -inset-4 -z-10 rounded-3xl opacity-25 blur-2xl"
-            style={{
-              background: `radial-gradient(circle at 50% 50%, ${activeProduct.accentColor}, transparent 70%)`,
-            }}
-          />
-          <ProductDashboardPreview product={activeProduct} interactive />
+          <ProductDashboardPreview product={activeProduct} interactive browserChrome />
         </motion.div>
       </AnimatePresence>
     </div>

@@ -3,46 +3,67 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
-  --font-heading: var(--font-space-grotesk), system-ui, sans-serif;
+  --font-display: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-heading: var(--font-inter), system-ui, -apple-system, sans-serif;
   --font-body: var(--font-inter), system-ui, -apple-system, sans-serif;
   --font-tech: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --color-brand: #5846E8;
+  --color-brand-dark: #8979FF;
+  --color-accent-blue: #407BFF;
+  --color-accent-emerald: #10B981;
 }
 
 @layer base {
   :root {
-    --bg-canvas: #F7F8FC;
+    --bg-canvas: #FAFAFC;
     --bg-surface: #FFFFFF;
-    --bg-elevated: #EEF1F8;
-    --text-primary: #0B1021;
-    --text-secondary: #475569;
-    --border-hairline: rgba(15, 23, 42, 0.1);
+    --bg-subtle: #F2F3F7;
+    --text-primary: #101114;
+    --text-secondary: #626875;
+    --text-tertiary: #8A909E;
+    --brand-primary: #5846E8;
+    --brand-hover: #4B3AD1;
+    --accent-blue: #407BFF;
+    --accent-emerald: #059669;
+    --border-hairline: #E7E8EE;
+    --border-strong: #D5D7E1;
   }
 
   .dark {
-    --bg-canvas: #080B16;
-    --bg-surface: #101426;
-    --bg-elevated: #151A2E;
-    --text-primary: #F8FAFC;
-    --text-secondary: #94A3B8;
-    --border-hairline: rgba(148, 163, 184, 0.14);
+    --bg-canvas: #08090D;
+    --bg-surface: #111318;
+    --bg-subtle: #161922;
+    --text-primary: #F5F6F8;
+    --text-secondary: #9CA3AF;
+    --text-tertiary: #6B7280;
+    --brand-primary: #8979FF;
+    --brand-hover: #9C8FFF;
+    --accent-blue: #60A5FA;
+    --accent-emerald: #34D399;
+    --border-hairline: #242730;
+    --border-strong: #323643;
   }
 
   html {
     scroll-behavior: smooth;
+    background-color: var(--bg-canvas);
+    overflow-x: clip;
   }
 
   body {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
-    font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+    font-family: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4, .font-display, .font-heading {
-    font-family: var(--font-space-grotesk), system-ui, sans-serif;
+    font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
     text-wrap: balance;
   }
 
@@ -52,20 +73,66 @@
   }
 }
 
+.hero-title {
+  font-size: clamp(2.55rem, 5.4vw, 5.125rem);
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+  font-weight: 600;
+}
+
+.section-title {
+  font-size: clamp(1.9rem, 3.6vw, 3.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.038em;
+  font-weight: 600;
+}
+
+.card-title {
+  font-size: clamp(1.25rem, 1.5vw, 1.5rem);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+
+.editorial-body {
+  font-size: clamp(1rem, 1.1vw, 1.125rem);
+  line-height: 1.62;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-@keyframes gradientShift {
-  0%, 100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
+.section-rhythm {
+  padding-top: clamp(3.25rem, 7vw, 7rem);
+  padding-bottom: clamp(3.25rem, 7vw, 7rem);
 }
 
-.animate-gradient-heading {
-  background-size: 200% 200%;
-  animation: gradientShift 8s ease infinite;
+.container-editorial {
+  width: 100%;
+  max-width: 1400px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: clamp(1.25rem, 5.5vw, 5rem);
+  padding-right: clamp(1.25rem, 5.5vw, 5rem);
+}
+
+.product-stage-blue {
+  background: radial-gradient(75% 70% at 62% 48%, rgba(64, 123, 255, 0.11), rgba(64, 123, 255, 0.02) 55%, transparent 80%);
+}
+.dark .product-stage-blue {
+  background: radial-gradient(75% 70% at 62% 48%, rgba(64, 123, 255, 0.18), rgba(64, 123, 255, 0.03) 55%, transparent 80%);
+}
+
+.product-stage-emerald {
+  background: radial-gradient(75% 70% at 38% 50%, rgba(16, 185, 129, 0.11), rgba(16, 185, 129, 0.02) 55%, transparent 80%);
+}
+.dark .product-stage-emerald {
+  background: radial-gradient(75% 70% at 38% 50%, rgba(16, 185, 129, 0.16), rgba(16, 185, 129, 0.03) 55%, transparent 80%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

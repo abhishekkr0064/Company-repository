@@ -1,7 +1,6 @@
 import type { FooterLinkItem, NavMenuItem } from '@/types';
 
 export const DEFAULT_HEADER_MENU: NavMenuItem[] = [
-  { id: 'nav-home', label: 'Home', href: '/', isVisible: true },
   {
     id: 'nav-products',
     label: 'Products',

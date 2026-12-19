@@ -18,27 +18,27 @@ export function SiteFooter({
   const groups = ['Products', 'Solutions', 'Company', 'Resources'];
 
   return (
-    <footer className="border-t border-slate-200 dark:border-slate-800/90 bg-slate-50 dark:bg-[#080B16] text-slate-600 dark:text-slate-400">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14">
+    <footer className="border-t border-[#E7E8EE] bg-[#FAFAFC] text-[#626875] dark:border-[#242730] dark:bg-[#08090D] dark:text-[#9CA3AF]">
+      <div className="container-editorial py-16">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-6">
-          <div className="md:col-span-2 space-y-4">
+          <div className="space-y-4 md:col-span-2">
             <Link href="/" className="inline-block">
               <AveriqoLogo />
             </Link>
-            <p className="text-sm font-medium text-slate-900 dark:text-slate-200">
-              {settings?.tagline || 'Intelligent Products. Limitless Possibilities.'}
+            <p className="text-sm font-medium text-[#101114] dark:text-[#F5F6F8]">
+              Smarter Software. Simpler Operations.
             </p>
-            <p className="text-sm leading-relaxed max-w-sm">
+            <p className="max-w-sm text-sm leading-relaxed">
               {settings?.companyDescription ||
-                'Product-based software company developing Scholastica ERP and Workventory for institutions and enterprises.'}
+                'Purpose-built software platforms connecting schools and growing workforces through Scholastica ERP and Workventory.'}
             </p>
-            <div className="text-xs space-y-1 pt-1">
+            <div className="space-y-1 pt-1 text-xs">
               {settings?.primaryEmail && (
                 <p>
                   Email:{' '}
                   <a
                     href={`mailto:${settings.primaryEmail}`}
-                    className="text-slate-900 dark:text-slate-200 hover:underline"
+                    className="text-[#101114] hover:underline dark:text-[#F5F6F8]"
                   >
                     {settings.primaryEmail}
                   </a>
@@ -52,13 +52,15 @@ export function SiteFooter({
             const links = visible.filter((item) => (item.group || 'Resources') === group);
             return (
               <div key={group} className="space-y-3">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{group}</h3>
+                <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#101114] dark:text-[#F5F6F8]">
+                  {group}
+                </h3>
                 <ul className="space-y-2.5 text-sm">
                   {links.map((item) => (
                     <li key={item.id}>
                       <Link
                         href={item.href}
-                        className="hover:text-slate-900 dark:hover:text-white transition-colors"
+                        className="transition-colors hover:text-[#101114] dark:hover:text-[#F5F6F8]"
                       >
                         {item.label}
                       </Link>
@@ -70,24 +72,28 @@ export function SiteFooter({
           })}
         </div>
 
-        <div className="mt-12 flex flex-col gap-4 border-t border-slate-200 dark:border-slate-800/80 pt-8 sm:flex-row sm:items-center sm:justify-between text-xs">
+        <div className="mt-14 flex flex-col gap-4 border-t border-[#E7E8EE] pt-8 text-xs dark:border-[#242730] sm:flex-row sm:items-center sm:justify-between">
           <p>
-            &copy; {new Date().getFullYear()} {settings?.copyrightText || 'AVERIQO TECHNOLOGIES. All rights reserved.'}
+            &copy; {new Date().getFullYear()}{' '}
+            {settings?.copyrightText || 'AVERIQO TECHNOLOGIES. All rights reserved.'}
           </p>
           <div className="flex flex-wrap items-center gap-5">
-            <Link href="/privacy-policy" className="hover:text-slate-900 dark:hover:text-white">
+            <Link href="/privacy-policy" className="hover:text-[#101114] dark:hover:text-[#F5F6F8]">
               Privacy Policy
             </Link>
-            <Link href="/terms-and-conditions" className="hover:text-slate-900 dark:hover:text-white">
+            <Link
+              href="/terms-and-conditions"
+              className="hover:text-[#101114] dark:hover:text-[#F5F6F8]"
+            >
               Terms of Service
             </Link>
-            <Link href="/cookie-policy" className="hover:text-slate-900 dark:hover:text-white">
+            <Link href="/cookie-policy" className="hover:text-[#101114] dark:hover:text-[#F5F6F8]">
               Cookie Policy
             </Link>
-            <Link href="/security" className="hover:text-slate-900 dark:hover:text-white">
+            <Link href="/security" className="hover:text-[#101114] dark:hover:text-[#F5F6F8]">
               Security
             </Link>
-            <Link href="/sitemap" className="hover:text-slate-900 dark:hover:text-white">
+            <Link href="/sitemap" className="hover:text-[#101114] dark:hover:text-[#F5F6F8]">
               Sitemap
             </Link>
           </div>

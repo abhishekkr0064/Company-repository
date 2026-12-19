@@ -4,24 +4,25 @@ import * as React from 'react';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { TiltCard } from '@/components/ui/TiltCard';
 import type { CaseStudy, CompanyStatistic, TestimonialItem } from '@/types';
 
 function AnimatedCounter({ value, suffix = '' }: { value: number; suffix?: string }) {
-  const [display, setDisplay] = React.useState(0);
+  const [display, setDisplay] = React.useState(value);
   const ref = React.useRef<HTMLSpanElement>(null);
 
   React.useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let started = false;
 
     const io = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting || started) return;
         started = true;
-        const duration = 900;
+        const duration = 850;
         const start = performance.now();
+        setDisplay(0);
         const step = (now: number) => {
           const progress = Math.min((now - start) / duration, 1);
           const eased = 1 - Math.pow(1 - progress, 3);
@@ -44,27 +45,26 @@ function AnimatedCounter({ value, suffix = '' }: { value: number; suffix?: strin
   );
 }
 
-/**
- * Section 08: Verified Company Statistics
- * Automatically hides unavailable statistics when empty.
- */
 export function VerifiedStatsSection({ stats }: { stats: CompanyStatistic[] }) {
   const verified = stats.filter((s) => s.verified);
   if (verified.length === 0) return null;
 
   return (
-    <section aria-labelledby="stats-heading" className="border-y border-slate-200/80 py-16 dark:border-white/10">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section
+      aria-labelledby="stats-heading"
+      className="border-y border-[#E7E8EE] py-16 dark:border-[#242730]"
+    >
+      <div className="container-editorial">
         <h2 id="stats-heading" className="sr-only">
           Verified Platform Metrics
         </h2>
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {verified.map((stat, idx) => (
-            <div key={stat.id || stat._id || `${stat.label}-${idx}`} className="space-y-1">
-              <p className="font-heading text-3xl font-bold text-slate-950 dark:text-white sm:text-4xl">
+            <div key={stat.id || stat._id || `${stat.label}-${idx}`} className="space-y-1.5">
+              <p className="text-3xl font-semibold tracking-tight text-[#101114] dark:text-[#F5F6F8] sm:text-4xl">
                 <AnimatedCounter value={stat.value} suffix={stat.suffix} />
               </p>
-              <p className="text-sm text-slate-600 dark:text-[#A1ABC3]">
+              <p className="text-sm text-[#626875] dark:text-[#9CA3AF]">
                 {stat.label}
                 {stat.unit ? ` · ${stat.unit}` : ''}
               </p>
@@ -76,51 +76,50 @@ export function VerifiedStatsSection({ stats }: { stats: CompanyStatistic[] }) {
   );
 }
 
-/**
- * Section 09: Approved Case Studies
- * Automatically hides until approved case studies are available.
- */
 export function CaseStudiesSection({ items }: { items: CaseStudy[] }) {
   if (items.length === 0) return null;
 
   return (
-    <section aria-labelledby="case-studies-heading" className="py-20 sm:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section
+      aria-labelledby="case-studies-heading"
+      className="section-rhythm border-t border-[#E7E8EE] dark:border-[#242730]"
+    >
+      <div className="container-editorial">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="font-tech text-xs uppercase tracking-wider text-[#635BFF] dark:text-[#00D4FF]">
-              Customer Deployments
+            <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#5846E8] dark:text-[#8979FF]">
+              Customer Stories
             </p>
             <h2
               id="case-studies-heading"
-              className="mt-2 font-heading text-3xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-4xl"
+              className="section-title mt-3 text-[#101114] dark:text-[#F5F6F8]"
             >
-              Verified Case Studies
+              Verified deployments.
             </h2>
           </div>
           <Link
             href="/case-studies"
-            className="text-sm font-medium text-[#635BFF] hover:underline dark:text-[#00D4FF]"
+            className="text-sm font-medium text-[#5846E8] hover:underline dark:text-[#8979FF]"
           >
-            View All Case Studies
+            View all case studies
           </Link>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-12 grid grid-cols-1 gap-x-10 gap-y-8 border-t border-[#E7E8EE] pt-8 dark:border-[#242730] md:grid-cols-2 lg:grid-cols-3">
           {items.map((cs) => (
-            <TiltCard key={cs.slug} className="p-6">
-              <p className="text-xs text-slate-500 dark:text-[#A1ABC3]">
+            <article key={cs.slug} className="space-y-2.5">
+              <p className="text-xs text-[#8A909E] dark:text-[#6B7280]">
                 {cs.industry} · {cs.organization}
               </p>
-              <h3 className="mt-3 font-heading text-xl font-semibold text-slate-950 dark:text-white">
+              <h3 className="card-title text-[#101114] dark:text-[#F5F6F8]">
                 <Link href={`/case-studies/${cs.slug}`} className="hover:underline">
                   {cs.title}
                 </Link>
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-[#A1ABC3]">
+              <p className="text-sm leading-relaxed text-[#626875] dark:text-[#9CA3AF]">
                 {cs.summary}
               </p>
-            </TiltCard>
+            </article>
           ))}
         </div>
       </div>
@@ -128,10 +127,6 @@ export function CaseStudiesSection({ items }: { items: CaseStudy[] }) {
   );
 }
 
-/**
- * Section 10: Accessible Genuine Testimonials Carousel
- * Automatically hides unless verified genuine testimonials exist.
- */
 export function TestimonialsCarousel({ items }: { items: TestimonialItem[] }) {
   const verified = items.filter((t) => t.verified);
   const [index, setIndex] = React.useState(0);
@@ -144,58 +139,62 @@ export function TestimonialsCarousel({ items }: { items: TestimonialItem[] }) {
     <section
       aria-labelledby="testimonials-heading"
       aria-roledescription="carousel"
-      className="py-20 sm:py-24"
+      className="section-rhythm border-t border-[#E7E8EE] dark:border-[#242730]"
     >
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-4">
-          <h2
-            id="testimonials-heading"
-            className="font-heading text-2xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-3xl"
-          >
-            Verified Customer Voices
-          </h2>
-          {verified.length > 1 && (
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                aria-label="Previous testimonial"
-                onClick={() => setIndex((prev) => (prev - 1 + verified.length) % verified.length)}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 dark:border-white/12 dark:text-white dark:hover:bg-white/5 cursor-pointer"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                aria-label="Next testimonial"
-                onClick={() => setIndex((prev) => (prev + 1) % verified.length)}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 dark:border-white/12 dark:text-white dark:hover:bg-white/5 cursor-pointer"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
-          )}
-        </div>
+      <div className="container-editorial">
+        <div className="mx-auto max-w-4xl">
+          <div className="flex items-center justify-between gap-4">
+            <h2
+              id="testimonials-heading"
+              className="text-xl font-semibold tracking-tight text-[#101114] dark:text-[#F5F6F8] sm:text-2xl"
+            >
+              Verified Customer Voices
+            </h2>
+            {verified.length > 1 && (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  aria-label="Previous testimonial"
+                  onClick={() =>
+                    setIndex((prev) => (prev - 1 + verified.length) % verified.length)
+                  }
+                  className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-[#E7E8EE] text-[#101114] transition-colors hover:bg-[#F2F3F7] dark:border-[#242730] dark:text-[#F5F6F8] dark:hover:bg-[#161922]"
+                >
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next testimonial"
+                  onClick={() => setIndex((prev) => (prev + 1) % verified.length)}
+                  className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-[#E7E8EE] text-[#101114] transition-colors hover:bg-[#F2F3F7] dark:border-[#242730] dark:text-[#F5F6F8] dark:hover:bg-[#161922]"
+                >
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            )}
+          </div>
 
-        <AnimatePresence mode="wait">
-          <motion.blockquote
-            key={current.id || current._id || `testimonial-${index}`}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2 }}
-            className="mt-8 rounded-2xl border border-slate-200/80 bg-white p-8 dark:border-white/10 dark:bg-[#151A2E]"
-          >
-            <p className="text-lg leading-relaxed text-slate-900 dark:text-white">
-              &ldquo;{current.quote}&rdquo;
-            </p>
-            <footer className="mt-6 text-sm text-slate-600 dark:text-[#A1ABC3]">
-              <span className="font-semibold text-slate-950 dark:text-white">
-                {current.authorName}
-              </span>{' '}
-              · {current.authorRole}, {current.organization} · {current.productName}
-            </footer>
-          </motion.blockquote>
-        </AnimatePresence>
+          <AnimatePresence mode="wait">
+            <motion.blockquote
+              key={current.id || current._id || `testimonial-${index}`}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.22 }}
+              className="mt-8 border-t border-[#E7E8EE] pt-8 dark:border-[#242730]"
+            >
+              <p className="text-xl leading-relaxed tracking-tight text-[#101114] dark:text-[#F5F6F8] sm:text-2xl">
+                &ldquo;{current.quote}&rdquo;
+              </p>
+              <footer className="mt-6 text-sm text-[#626875] dark:text-[#9CA3AF]">
+                <span className="font-semibold text-[#101114] dark:text-[#F5F6F8]">
+                  {current.authorName}
+                </span>{' '}
+                · {current.authorRole}, {current.organization} · {current.productName}
+              </footer>
+            </motion.blockquote>
+          </AnimatePresence>
+        </div>
       </div>
     </section>
   );

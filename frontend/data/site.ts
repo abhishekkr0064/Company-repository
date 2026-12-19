@@ -3,8 +3,8 @@ import type { BrandConfig } from '@/types';
 export const BRAND_CONFIG: BrandConfig = {
   companyName: 'AVERIQO TECHNOLOGIES',
   shortName: 'AVERIQO',
-  tagline: 'Intelligent Products. Limitless Possibilities.',
-  logoUrl: null, // Replaceable via Phase 2 Admin Panel
+  tagline: 'Smarter Software. Simpler Operations.',
+  logoUrl: null,
   supportEmail: 'contact@averiqo.com',
   socialLinks: [
     { label: 'LinkedIn', href: 'https://www.linkedin.com' },
@@ -21,12 +21,10 @@ export interface NavSubItem {
 
 export const SITE_NAVIGATION = {
   primary: [
-    { label: 'Home', href: '/' },
     { label: 'Products', href: '/products', hasMenu: 'products' as const },
     { label: 'Solutions', href: '/solutions', hasMenu: 'solutions' as const },
     { label: 'Company', href: '/about', hasMenu: 'company' as const },
     { label: 'Resources', href: '/blog', hasMenu: 'resources' as const },
-    { label: 'Contact', href: '/contact' },
   ],
   solutions: [
     {
@@ -58,7 +56,7 @@ export const SITE_NAVIGATION = {
     { label: 'Contact Us', href: '/contact', description: 'Connect with our product specialists.' },
   ] satisfies NavSubItem[],
   resources: [
-    { label: 'Blog', href: '/blog', description: 'Engineering notes and product insights.' },
+    { label: 'Insights', href: '/blog', description: 'Engineering notes and product insights.' },
     { label: 'Product Updates', href: '/product-updates', description: 'Platform releases and capability improvements.' },
     { label: 'Case Studies', href: '/case-studies', description: 'Verified customer outcomes and deployments.' },
     { label: 'FAQs', href: '/faqs', description: 'Answers on deployment, security, and onboarding.' },
@@ -68,133 +66,156 @@ export const SITE_NAVIGATION = {
 
 export const HOME_COPY = {
   hero: {
-    eyebrow: 'Product-Driven Technology Company',
-    headingLine1: 'Intelligent Products.',
-    headingLine2: 'Limitless Possibilities.',
+    eyebrow: 'Software products by AVERIQO',
+    headingLine1: 'Smarter Software.',
+    headingLine2: 'Simpler Operations.',
     description:
-      'AVERIQO TECHNOLOGIES builds intelligent software products that simplify school administration, workforce management and everyday business operations.',
+      'From school administration to workforce management, AVERIQO brings people, processes and everyday operations together through purpose-built software.',
     primaryCta: { label: 'Explore Our Products', href: '/products' },
     secondaryCta: { label: 'Book a Demo', href: '/book-demo' },
   },
   intro: {
-    heading: 'We Build Software That Makes Work Simpler.',
+    heading: 'We build software that removes operational friction.',
     description:
-      'At AVERIQO TECHNOLOGIES, we develop software products that bring people, processes and information together. Our platforms help educational institutions and businesses manage everyday operations with greater clarity and control.',
+      'Every institution and team runs on dozens of connected decisions each day. We design, own, and continuously evolve two focused software platforms—so schools and businesses spend less time stitching tools together and more time doing meaningful work.',
     pillars: [
       {
         index: '01',
-        title: 'Product Innovation',
+        title: 'Product-first engineering',
         description:
-          'Dedicated in-house engineering teams focused continuously on usability, reliability, and long-term platform depth rather than one-off client builds.',
+          'Dedicated in-house teams investing in long-term reliability, speed, and usability across every release—never disposable one-off builds.',
       },
       {
         index: '02',
-        title: 'Connected Operations',
+        title: 'One unified data model',
         description:
-          'Every module shares a unified data model—from admissions and fee ledgers in schools to attendance, leave, and payroll across distributed teams.',
+          'Admissions connect directly to fee ledgers and report cards. Attendance syncs directly into leave balances and payroll runs.',
       },
       {
         index: '03',
-        title: 'Scalable Technology',
+        title: 'Built to scale with trust',
         description:
-          'Multi-tenant architecture, strict role-based permissions, and resilient mobile connectivity engineered to perform consistently as organizations grow.',
+          'Multi-tenant isolation, granular role-based permissions, and encrypted offline mobile capture ready for growing organizations.',
       },
     ],
   },
   whyAveriqo: [
     {
-      title: 'Purpose-Built Products',
+      index: '01',
+      title: 'Purpose-built, never generic',
       description:
-        'Each platform is crafted specifically for the operational realities of schools and corporate workforces—never generic templates.',
-      span: 'lg:col-span-2',
+        'Each platform is engineered specifically for the real workflows of schools and corporate workforces rather than adapted from broad templates.',
     },
     {
-      title: 'Intuitive User Experience',
+      index: '02',
+      title: 'Quiet, intuitive interfaces',
       description:
-        'Clean interfaces designed for administrators, teachers, HR managers, parents, and field employees alike.',
-      span: 'lg:col-span-1',
+        'Clear navigation and restrained screens designed for administrators, teachers, HR managers, parents, and field employees.',
     },
     {
-      title: 'Connected Workflows',
+      index: '03',
+      title: 'Connected workflows end to end',
       description:
-        'Attendance updates feed payroll and academic reporting automatically, eliminating duplicate manual entry.',
-      span: 'lg:col-span-1',
+        'Eliminate duplicate spreadsheets: daily attendance, fee payments, approvals, and reporting update across one shared source of truth.',
     },
     {
-      title: 'Scalable Architecture',
+      index: '04',
+      title: 'Multi-tenant architecture',
       description:
-        'Multi-tenant, white-label ready foundations built to support single campuses or multi-branch enterprises.',
-      span: 'lg:col-span-2',
+        'Run a single campus or coordinate dozens of branches and departments with isolated data and custom institution branding.',
     },
     {
-      title: 'Role-Based Access',
+      index: '05',
+      title: 'Strict role-based access',
       description:
-        'Granular server-enforced permissions ensure every user sees exactly what their role authorizes—nothing more.',
-      span: 'lg:col-span-1',
+        'Server-enforced permissions and traceable audit logs ensure every user sees only the records authorized for their role.',
     },
     {
-      title: 'Continuous Product Improvement',
+      index: '06',
+      title: 'Continuously improving platforms',
       description:
-        'Ongoing platform updates, security hardening, and feature refinements delivered across all active deployments.',
-      span: 'lg:col-span-2',
+        'Security hardening, performance upgrades, and practical feature refinements ship continuously across every active deployment.',
     },
   ],
   industries: [
     {
-      name: 'Schools',
-      description: 'K-12 campuses digitizing admissions, attendance, exams, fees, and parent communication.',
+      name: 'Schools & K–12 Campuses',
+      description: 'Admissions, daily attendance, examinations, fee billing, and parent communication under one roof.',
+      productName: 'Scholastica ERP',
       productSlug: 'scholastica-erp',
+      accent: 'blue' as const,
     },
     {
-      name: 'Educational Institutions',
-      description: 'Academies and multi-branch school groups operating on multi-tenant, white-label ERP.',
+      name: 'Multi-branch School Groups',
+      description: 'Academies and educational trusts managing isolated campuses from a unified administrative foundation.',
+      productName: 'Scholastica ERP',
       productSlug: 'scholastica-erp',
+      accent: 'blue' as const,
     },
     {
-      name: 'Small Businesses',
-      description: 'Growing organizations replacing spreadsheets with unified attendance, leave, and payroll.',
+      name: 'Growing Businesses',
+      description: 'Teams moving off spreadsheets to structured employee profiles, shift attendance, and leave workflows.',
+      productName: 'Workventory',
       productSlug: 'workventory',
+      accent: 'emerald' as const,
     },
     {
-      name: 'Corporate Companies',
-      description: 'Structured multi-department teams managing projects, shifts, and transparent approvals.',
+      name: 'Corporate Organizations',
+      description: 'Multi-department companies coordinating projects, approvals, and transparent monthly payroll cycles.',
+      productName: 'Workventory',
       productSlug: 'workventory',
+      accent: 'emerald' as const,
     },
     {
-      name: 'Enterprises',
-      description: 'Distributed operations requiring geo-fenced sites, audit trails, and role-based governance.',
+      name: 'Distributed Field Teams',
+      description: 'Operations teams needing geo-fenced check-ins and offline-resilient Android sync in low-signal areas.',
+      productName: 'Workventory',
       productSlug: 'workventory',
+      accent: 'emerald' as const,
     },
     {
-      name: 'HR Departments',
-      description: 'People operations teams automating leave balances, statutory payroll runs, and PDF payslips.',
+      name: 'HR & People Operations',
+      description: 'People teams automating leave balances, statutory deductions, audit trails, and downloadable payslips.',
+      productName: 'Workventory',
       productSlug: 'workventory',
+      accent: 'emerald' as const,
     },
   ],
-  technologyHighlights: [
+  technologyLayers: [
     {
-      title: 'Cloud-Based Software',
-      description: 'Web dashboards and mobile clients synchronized against a unified backend source of truth.',
+      id: 'security',
+      label: 'Security Layer',
+      title: 'Zero-trust access & auditability',
+      description: 'Server-verified RBAC, Argon2id credentials, CSRF protection, encrypted keystores, and immutable activity logs.',
+      color: '#5846E8',
     },
     {
-      title: 'Modern Architecture',
-      description: 'Modular multi-tenant application design supporting isolated data and custom institution branding.',
+      id: 'application',
+      label: 'Application Layer',
+      title: 'Unified web & mobile surfaces',
+      description: 'Fast Next.js web consoles paired with offline-capable Android clients engineered for low-connectivity field work.',
+      color: '#407BFF',
     },
     {
-      title: 'Workflow Automation',
-      description: 'Automated billing cycles, exam scheduling, leave carry-forwards, and structured payroll runs.',
+      id: 'api',
+      label: 'API Layer',
+      title: 'Strict REST contracts & validation',
+      description: 'Schema-validated Express 5 services coordinating permissions, workflows, notifications, and multi-tenant scoping.',
+      color: '#6E7BFF',
     },
     {
-      title: 'Data Insights',
-      description: 'Operational reports across attendance, fee collections, academic progress, and workforce hours.',
+      id: 'data',
+      label: 'Data Layer',
+      title: 'Isolated multi-tenant storage',
+      description: 'Structured MongoDB collections with clean indexing, transactional consistency, and strict organization separation.',
+      color: '#10B981',
     },
     {
-      title: 'Mobile Accessibility',
-      description: 'Dedicated Android support engineered with encrypted local storage for poor-network environments.',
-    },
-    {
-      title: 'Secure Application Design',
-      description: 'Server-verified permissions, device keystore encryption, and traceable administrative audit logs.',
+      id: 'cloud',
+      label: 'Cloud Infrastructure',
+      title: 'Containerized, resilient foundation',
+      description: 'Dockerized deployments, reverse-proxied APIs, automated health monitoring, and predictable scaling as usage grows.',
+      color: '#475569',
     },
   ],
 };
