@@ -12,7 +12,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const service = await serviceManagementService.getServiceBySlug(slug);
   if (!service) {
-    return buildPageMetadata({ title: 'Service Not Found', path: `/services/${slug}` });
+    return buildPageMetadata({
+      title: 'Service Not Found',
+      description: 'The requested service page could not be found.',
+      path: `/services/${slug}`,
+    });
   }
   return buildPageMetadata({
     title: `${service.name} — AVERIQO Services`,

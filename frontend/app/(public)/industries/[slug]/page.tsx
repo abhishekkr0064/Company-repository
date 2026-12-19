@@ -12,7 +12,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const industry = await industryService.getIndustryBySlug(slug);
   if (!industry) {
-    return buildPageMetadata({ title: 'Industry Not Found', path: `/industries/${slug}` });
+    return buildPageMetadata({
+      title: 'Industry Not Found',
+      description: 'The requested industry page could not be found.',
+      path: `/industries/${slug}`,
+    });
   }
   return buildPageMetadata({
     title: `${industry.name} — Software Solutions`,

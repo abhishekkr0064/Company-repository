@@ -69,7 +69,8 @@ export const serviceManagementService = {
       `/services/${encodeURIComponent(slug)}`
     ).catch(() => null);
     if (res) {
-      const target = 'service' in res ? res.service : res;
+      const target =
+        'service' in res && res.service ? res.service : 'name' in res ? res : undefined;
       if (target && target.name) return mapService(target, 0);
     }
     return SERVICE_OFFERINGS.find((s) => s.slug === slug) ?? null;

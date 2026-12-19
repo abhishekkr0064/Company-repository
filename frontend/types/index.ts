@@ -191,6 +191,7 @@ export interface CompanyStatistic {
   id?: string;
   label: string;
   value: number;
+  prefix?: string;
   suffix?: string;
   unit?: string;
   verified: boolean;

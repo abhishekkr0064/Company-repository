@@ -54,7 +54,8 @@ export const industryService = {
       `/industries/${encodeURIComponent(slug)}`
     ).catch(() => null);
     if (res) {
-      const target = 'industry' in res ? res.industry : res;
+      const target =
+        'industry' in res && res.industry ? res.industry : 'name' in res ? res : undefined;
       if (target && target.name) return mapIndustry(target, 0);
     }
     return INDUSTRY_PROFILES.find((i) => i.slug === slug) ?? null;
