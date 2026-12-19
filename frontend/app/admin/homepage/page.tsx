@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, History, Save, UploadCloud } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
@@ -81,11 +81,7 @@ const SECTION_LABELS: Record<string, string> = {
 
 export default function AdminHomepagePage() {
   const queryClient = useQueryClient();
-  const [form, setForm] = useState<HomepagePayload>({
-    sectionOrder: DEFAULT_SECTION_ORDER,
-    visibility: {},
-    mobileVisibility: {},
-  });
+  const [draft, setDraft] = useState<HomepagePayload | null>(null);
   const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const { data, isLoading } = useQuery({
@@ -93,24 +89,43 @@ export default function AdminHomepagePage() {
     queryFn: () => apiRequest<HomepagePayload>('/admin/homepage'),
   });
 
-  useEffect(() => {
-    if (data) {
-      const mergedOrder =
-        Array.isArray(data.sectionOrder) && data.sectionOrder.length > 0
-          ? Array.from(new Set([...data.sectionOrder, ...DEFAULT_SECTION_ORDER]))
-          : DEFAULT_SECTION_ORDER;
-      setForm({
-        ...data,
-        sectionOrder: mergedOrder,
-        visibility: data.visibility || {},
-        mobileVisibility: data.mobileVisibility || {},
-      });
-    }
-  }, [data]);
+  const form: HomepagePayload = useMemo(() => {
+    const base = data ?? {};
+    const mergedOrder =
+      Array.isArray(base.sectionOrder) && base.sectionOrder.length > 0
+        ? Array.from(new Set([...base.sectionOrder, ...DEFAULT_SECTION_ORDER]))
+        : DEFAULT_SECTION_ORDER;
+
+    const normalizedBase: HomepagePayload = {
+      ...base,
+      sectionOrder: mergedOrder,
+      visibility: base.visibility ?? {},
+      mobileVisibility: base.mobileVisibility ?? {},
+    };
+
+    if (!draft) return normalizedBase;
+    return {
+      ...normalizedBase,
+      ...draft,
+      sectionOrder: draft.sectionOrder ?? normalizedBase.sectionOrder,
+      visibility: { ...(normalizedBase.visibility ?? {}), ...(draft.visibility ?? {}) },
+      mobileVisibility: {
+        ...(normalizedBase.mobileVisibility ?? {}),
+        ...(draft.mobileVisibility ?? {}),
+      },
+      intro: { ...(normalizedBase.intro ?? {}), ...(draft.intro ?? {}) },
+      finalCta: { ...(normalizedBase.finalCta ?? {}), ...(draft.finalCta ?? {}) },
+    };
+  }, [data, draft]);
+
+  function updateDraft(updater: (current: HomepagePayload) => HomepagePayload) {
+    setDraft((prev) => updater(prev ?? form));
+  }
 
   const saveDraft = useMutation({
     mutationFn: () => apiRequest('/admin/homepage', { method: 'PUT', body: form }),
     onSuccess: () => {
+      setDraft(null);
       setMsg({ type: 'ok', text: 'Homepage configuration saved.' });
       void queryClient.invalidateQueries({ queryKey: ['admin-homepage'] });
     },
@@ -124,6 +139,7 @@ export default function AdminHomepagePage() {
         body: { ...form, note: 'Published from Homepage Manager' },
       }),
     onSuccess: () => {
+      setDraft(null);
       setMsg({ type: 'ok', text: 'Homepage published live with revision snapshot.' });
       void queryClient.invalidateQueries({ queryKey: ['admin-homepage'] });
     },
@@ -134,6 +150,7 @@ export default function AdminHomepagePage() {
     mutationFn: (revisionIndex: number) =>
       apiRequest('/admin/homepage/restore', { method: 'POST', body: { revisionIndex } }),
     onSuccess: () => {
+      setDraft(null);
       setMsg({ type: 'ok', text: 'Revision restored.' });
       void queryClient.invalidateQueries({ queryKey: ['admin-homepage'] });
     },
@@ -146,7 +163,7 @@ export default function AdminHomepagePage() {
     if (target < 0 || target >= order.length) return;
     const [moved] = order.splice(index, 1);
     order.splice(target, 0, moved);
-    setForm((prev) => ({ ...prev, sectionOrder: order }));
+    updateDraft((prev) => ({ ...prev, sectionOrder: order }));
   }
 
   return (
@@ -211,7 +228,7 @@ export default function AdminHomepagePage() {
                             type="checkbox"
                             checked={desktopVisible}
                             onChange={(e) =>
-                              setForm((prev) => ({
+                              updateDraft((prev) => ({
                                 ...prev,
                                 visibility: { ...(prev.visibility || {}), [key]: e.target.checked },
                               }))
@@ -224,7 +241,7 @@ export default function AdminHomepagePage() {
                             type="checkbox"
                             checked={mobileVisible}
                             onChange={(e) =>
-                              setForm((prev) => ({
+                              updateDraft((prev) => ({
                                 ...prev,
                                 mobileVisibility: {
                                   ...(prev.mobileVisibility || {}),
@@ -270,7 +287,7 @@ export default function AdminHomepagePage() {
                   <input
                     value={form.intro?.heading || ''}
                     onChange={(e) =>
-                      setForm((prev) => ({
+                      updateDraft((prev) => ({
                         ...prev,
                         intro: { ...(prev.intro || {}), heading: e.target.value },
                       }))
@@ -284,7 +301,7 @@ export default function AdminHomepagePage() {
                     rows={2}
                     value={form.intro?.description || ''}
                     onChange={(e) =>
-                      setForm((prev) => ({
+                      updateDraft((prev) => ({
                         ...prev,
                         intro: { ...(prev.intro || {}), description: e.target.value },
                       }))
@@ -297,7 +314,7 @@ export default function AdminHomepagePage() {
                   <input
                     value={form.finalCta?.heading || ''}
                     onChange={(e) =>
-                      setForm((prev) => ({
+                      updateDraft((prev) => ({
                         ...prev,
                         finalCta: { ...(prev.finalCta || {}), heading: e.target.value },
                       }))
@@ -311,7 +328,7 @@ export default function AdminHomepagePage() {
                     rows={2}
                     value={form.finalCta?.description || ''}
                     onChange={(e) =>
-                      setForm((prev) => ({
+                      updateDraft((prev) => ({
                         ...prev,
                         finalCta: { ...(prev.finalCta || {}), description: e.target.value },
                       }))

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Save } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
@@ -46,7 +46,7 @@ const DEFAULTS: AnimationConfig = {
 
 export default function AdminAnimationSettingsPage() {
   const queryClient = useQueryClient();
-  const [form, setForm] = useState<AnimationConfig>(DEFAULTS);
+  const [draft, setDraft] = useState<Partial<AnimationConfig>>({});
   const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const { data } = useQuery({
@@ -54,13 +54,19 @@ export default function AdminAnimationSettingsPage() {
     queryFn: () => apiRequest<Partial<AnimationConfig>>('/admin/animation-settings'),
   });
 
-  useEffect(() => {
-    if (data) setForm({ ...DEFAULTS, ...data });
-  }, [data]);
+  const form: AnimationConfig = useMemo(
+    () => ({ ...DEFAULTS, ...(data ?? {}), ...draft }),
+    [data, draft]
+  );
+
+  function updateField<K extends keyof AnimationConfig>(key: K, value: AnimationConfig[K]) {
+    setDraft((prev) => ({ ...prev, [key]: value }));
+  }
 
   const save = useMutation({
     mutationFn: () => apiRequest('/admin/animation-settings', { method: 'PUT', body: form }),
     onSuccess: () => {
+      setDraft({});
       setMsg({ type: 'ok', text: 'Animation and slider settings saved.' });
       void queryClient.invalidateQueries({ queryKey: ['admin-animation-settings'] });
     },
@@ -104,7 +110,7 @@ export default function AdminAnimationSettingsPage() {
               min={2000}
               max={20000}
               value={form.heroSlideDuration}
-              onChange={(e) => setForm((p) => ({ ...p, heroSlideDuration: Number(e.target.value) }))}
+              onChange={(e) => updateField('heroSlideDuration', Number(e.target.value))}
               className="w-full rounded-lg border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0C1020] px-3 py-2"
             />
           </div>
@@ -115,7 +121,7 @@ export default function AdminAnimationSettingsPage() {
               min={150}
               max={2000}
               value={form.heroTransitionDuration}
-              onChange={(e) => setForm((p) => ({ ...p, heroTransitionDuration: Number(e.target.value) }))}
+              onChange={(e) => updateField('heroTransitionDuration', Number(e.target.value))}
               className="w-full rounded-lg border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0C1020] px-3 py-2"
             />
           </div>
@@ -124,10 +130,10 @@ export default function AdminAnimationSettingsPage() {
             <select
               value={form.heroTransitionType}
               onChange={(e) =>
-                setForm((p) => ({
-                  ...p,
-                  heroTransitionType: e.target.value as AnimationConfig['heroTransitionType'],
-                }))
+                updateField(
+                  'heroTransitionType',
+                  e.target.value as AnimationConfig['heroTransitionType']
+                )
               }
               className="w-full rounded-lg border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0C1020] px-3 py-2"
             >
@@ -145,7 +151,7 @@ export default function AdminAnimationSettingsPage() {
               min={10}
               max={120}
               value={form.logoSliderSpeed}
-              onChange={(e) => setForm((p) => ({ ...p, logoSliderSpeed: Number(e.target.value) }))}
+              onChange={(e) => updateField('logoSliderSpeed', Number(e.target.value))}
               className="w-full rounded-lg border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0C1020] px-3 py-2"
             />
           </div>
@@ -156,7 +162,7 @@ export default function AdminAnimationSettingsPage() {
               min={10}
               max={120}
               value={form.partnerSliderSpeed}
-              onChange={(e) => setForm((p) => ({ ...p, partnerSliderSpeed: Number(e.target.value) }))}
+              onChange={(e) => updateField('partnerSliderSpeed', Number(e.target.value))}
               className="w-full rounded-lg border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0C1020] px-3 py-2"
             />
           </div>
@@ -167,7 +173,7 @@ export default function AdminAnimationSettingsPage() {
               min={200}
               max={4000}
               value={form.counterDuration}
-              onChange={(e) => setForm((p) => ({ ...p, counterDuration: Number(e.target.value) }))}
+              onChange={(e) => updateField('counterDuration', Number(e.target.value))}
               className="w-full rounded-lg border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0C1020] px-3 py-2"
             />
           </div>
@@ -190,7 +196,7 @@ export default function AdminAnimationSettingsPage() {
               <input
                 type="checkbox"
                 checked={Boolean(form[key])}
-                onChange={(e) => setForm((p) => ({ ...p, [key]: e.target.checked }))}
+                onChange={(e) => updateField(key, e.target.checked)}
                 className="h-4 w-4 rounded border-slate-300"
               />
               <span>{label}</span>
