@@ -77,7 +77,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
         />
       </head>
-      <body className="min-h-screen bg-[#FAFAFC] text-[#101114] antialiased dark:bg-[#08090D] dark:text-[#F5F6F8]">
+      <body className="min-h-screen bg-white text-[#101828] antialiased dark:bg-[#0B1120] dark:text-[#F8FAFC]">
         <AppProviders>
           <PublicShellWrapper>{children}</PublicShellWrapper>
         </AppProviders>

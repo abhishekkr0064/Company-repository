@@ -3,47 +3,54 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: var(--font-inter), system-ui, -apple-system, sans-serif;
-  --font-heading: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-heading-sans), "Manrope", var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-heading: var(--font-heading-sans), "Manrope", var(--font-inter), system-ui, -apple-system, sans-serif;
   --font-body: var(--font-inter), system-ui, -apple-system, sans-serif;
   --font-tech: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 
   --color-brand: #5846E8;
+  --color-brand-hover: #4736D6;
   --color-brand-dark: #8979FF;
-  --color-accent-blue: #407BFF;
-  --color-accent-emerald: #10B981;
+  --color-navy: #101828;
+  --color-accent-blue: #2563EB;
+  --color-accent-emerald: #059669;
+  --color-surface-light: #F7F9FC;
+  --color-body-slate: #475467;
+  --color-border-hairline: #E4E7EC;
 }
 
 @layer base {
   :root {
-    --bg-canvas: #FAFAFC;
+    --bg-canvas: #FFFFFF;
     --bg-surface: #FFFFFF;
-    --bg-subtle: #F2F3F7;
-    --text-primary: #101114;
-    --text-secondary: #626875;
-    --text-tertiary: #8A909E;
+    --bg-subtle: #F7F9FC;
+    --bg-muted: #F2F4F7;
+    --text-primary: #101828;
+    --text-secondary: #475467;
+    --text-tertiary: #667085;
     --brand-primary: #5846E8;
-    --brand-hover: #4B3AD1;
-    --accent-blue: #407BFF;
+    --brand-hover: #4736D6;
+    --accent-blue: #2563EB;
     --accent-emerald: #059669;
-    --border-hairline: #E7E8EE;
-    --border-strong: #D5D7E1;
+    --border-hairline: #E4E7EC;
+    --border-strong: #D0D5DD;
   }
 
   .dark {
-    --bg-canvas: #08090D;
-    --bg-surface: #111318;
-    --bg-subtle: #161922;
-    --text-primary: #F5F6F8;
-    --text-secondary: #9CA3AF;
-    --text-tertiary: #6B7280;
+    --bg-canvas: #0B1120;
+    --bg-surface: #111827;
+    --bg-subtle: #151E31;
+    --bg-muted: #1E293B;
+    --text-primary: #F8FAFC;
+    --text-secondary: #CBD5E1;
+    --text-tertiary: #94A3B8;
     --brand-primary: #8979FF;
     --brand-hover: #9C8FFF;
     --accent-blue: #60A5FA;
     --accent-emerald: #34D399;
-    --border-hairline: #242730;
-    --border-strong: #323643;
+    --border-hairline: #1F2937;
+    --border-strong: #334155;
   }
 
   html {
@@ -63,7 +70,7 @@
   }
 
   h1, h2, h3, h4, .font-display, .font-heading {
-    font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+    font-family: var(--font-heading-sans), "Manrope", var(--font-inter), system-ui, -apple-system, sans-serif;
     text-wrap: balance;
   }
 
@@ -74,29 +81,29 @@
 }
 
 .hero-title {
-  font-size: clamp(2.55rem, 5.4vw, 5.125rem);
-  line-height: 1.05;
-  letter-spacing: -0.045em;
-  font-weight: 600;
+  font-size: clamp(2.375rem, 4.4vw, 4.35rem);
+  line-height: 1.06;
+  letter-spacing: -0.032em;
+  font-weight: 700;
 }
 
 .section-title {
-  font-size: clamp(1.9rem, 3.6vw, 3.25rem);
-  line-height: 1.08;
-  letter-spacing: -0.038em;
-  font-weight: 600;
+  font-size: clamp(1.75rem, 3.1vw, 3rem);
+  line-height: 1.12;
+  letter-spacing: -0.026em;
+  font-weight: 700;
 }
 
 .card-title {
   font-size: clamp(1.25rem, 1.5vw, 1.5rem);
-  line-height: 1.25;
-  letter-spacing: -0.02em;
+  line-height: 1.28;
+  letter-spacing: -0.018em;
   font-weight: 600;
 }
 
 .editorial-body {
-  font-size: clamp(1rem, 1.1vw, 1.125rem);
-  line-height: 1.62;
+  font-size: clamp(1rem, 1.05vw, 1.125rem);
+  line-height: 1.65;
 }
 
 .tabular-nums {
@@ -104,35 +111,55 @@
 }
 
 .section-rhythm {
-  padding-top: clamp(3.25rem, 7vw, 7rem);
-  padding-bottom: clamp(3.25rem, 7vw, 7rem);
+  padding-top: clamp(3.5rem, 6.2vw, 5.75rem);
+  padding-bottom: clamp(3.5rem, 6.2vw, 5.75rem);
 }
 
 .container-editorial {
   width: 100%;
-  max-width: 1400px;
+  max-width: 1360px;
   margin-left: auto;
   margin-right: auto;
-  padding-left: clamp(1.25rem, 5.5vw, 5rem);
-  padding-right: clamp(1.25rem, 5.5vw, 5rem);
+  padding-left: clamp(1.25rem, 4.2vw, 3rem);
+  padding-right: clamp(1.25rem, 4.2vw, 3rem);
 }
 
 .product-stage-blue {
-  background: radial-gradient(75% 70% at 62% 48%, rgba(64, 123, 255, 0.11), rgba(64, 123, 255, 0.02) 55%, transparent 80%);
+  background: linear-gradient(180deg, #F0F6FF 0%, #FFFFFF 100%);
 }
 .dark .product-stage-blue {
-  background: radial-gradient(75% 70% at 62% 48%, rgba(64, 123, 255, 0.18), rgba(64, 123, 255, 0.03) 55%, transparent 80%);
+  background: linear-gradient(180deg, rgba(37, 99, 235, 0.14) 0%, #0B1120 100%);
 }
 
 .product-stage-emerald {
-  background: radial-gradient(75% 70% at 38% 50%, rgba(16, 185, 129, 0.11), rgba(16, 185, 129, 0.02) 55%, transparent 80%);
+  background: linear-gradient(180deg, #ECFDF5 0%, #FFFFFF 100%);
 }
 .dark .product-stage-emerald {
-  background: radial-gradient(75% 70% at 38% 50%, rgba(16, 185, 129, 0.16), rgba(16, 185, 129, 0.03) 55%, transparent 80%);
+  background: linear-gradient(180deg, rgba(5, 150, 105, 0.14) 0%, #0B1120 100%);
+}
+
+@keyframes marquee-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.animate-logo-marquee {
+  animation: marquee-scroll 34s linear infinite;
+}
+.animate-logo-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes hero-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.animate-hero-progress {
+  transform-origin: left center;
+  animation: hero-progress var(--hero-duration, 6000ms) linear forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+  html { scroll-behavior: auto; }
+  .animate-logo-marquee,
+  .animate-hero-progress { animation: none !important; }
 }

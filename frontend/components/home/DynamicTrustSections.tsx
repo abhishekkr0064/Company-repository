@@ -39,7 +39,7 @@ function AnimatedCounter({ value, suffix = '' }: { value: number; suffix?: strin
 
   return (
     <span ref={ref} className="tabular-nums">
-      {display.toLocaleString()}
+      {display.toLocaleString('en-US')}
       {suffix}
     </span>
   );

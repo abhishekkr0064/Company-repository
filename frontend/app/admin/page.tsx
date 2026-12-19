@@ -19,15 +19,20 @@ import {
 } from 'recharts';
 import {
   Box,
+  Building2,
   CalendarClock,
   CheckCircle2,
   Clock,
   FileText,
+  Handshake,
   Mail,
+  MessageSquareQuote,
   Newspaper,
   Plus,
+  Star,
   Target,
   TrendingUp,
+  Wrench,
 } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
 import { apiRequest } from '@/services/apiClient';
@@ -38,6 +43,12 @@ interface DashboardResponse {
   kpis: {
     totalProducts: number;
     publishedProducts: number;
+    publishedServices?: number;
+    totalCustomers?: number;
+    activePartners?: number;
+    totalReviews?: number;
+    pendingReviews?: number;
+    partnershipEnquiries?: number;
     totalEnquiries: number;
     newLeads: number;
     demoRequests: number;
@@ -50,8 +61,10 @@ interface DashboardResponse {
   charts: {
     monthlyEnquiries: Array<{ month: string; enquiries: number; demos: number }>;
     productWiseLeads: Array<{ name: string; value: number }>;
+    serviceWiseLeads?: Array<{ name: string; value: number }>;
     leadConversion: Array<{ stage: string; count: number }>;
     leadSources: Array<{ name: string; value: number }>;
+    ratingDistribution?: Array<{ rating: string; count: number }>;
   };
   widgets: {
     recentEnquiries: Array<{ _id: string; fullName: string; email: string; type: string; status: string }>;
@@ -89,6 +102,12 @@ export default function AdminDashboardPage() {
   const kpiCards = [
     { label: 'Total Products', value: k?.totalProducts ?? 0, icon: Box, accent: 'text-[#635BFF]' },
     { label: 'Published Products', value: k?.publishedProducts ?? 0, icon: CheckCircle2, accent: 'text-emerald-500' },
+    { label: 'Published Services', value: k?.publishedServices ?? 0, icon: Wrench, accent: 'text-indigo-500' },
+    { label: 'Active Customers', value: k?.totalCustomers ?? 0, icon: Building2, accent: 'text-sky-500' },
+    { label: 'Active Partners', value: k?.activePartners ?? 0, icon: Handshake, accent: 'text-teal-500' },
+    { label: 'Total Reviews', value: k?.totalReviews ?? 0, icon: Star, accent: 'text-amber-500' },
+    { label: 'Pending Reviews', value: k?.pendingReviews ?? 0, icon: MessageSquareQuote, accent: 'text-orange-500' },
+    { label: 'Partner Enquiries', value: k?.partnershipEnquiries ?? 0, icon: Handshake, accent: 'text-violet-500' },
     { label: 'Total Enquiries', value: k?.totalEnquiries ?? 0, icon: Mail, accent: 'text-sky-500' },
     { label: 'New Leads', value: k?.newLeads ?? 0, icon: Target, accent: 'text-amber-500' },
     { label: 'Demo Requests', value: k?.demoRequests ?? 0, icon: CalendarClock, accent: 'text-indigo-500' },
@@ -136,7 +155,6 @@ export default function AdminDashboardPage() {
         </div>
       }
     >
-      {/* 9 Real KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {kpiCards.map((card) => {
           const Icon = card.icon;
@@ -159,7 +177,6 @@ export default function AdminDashboardPage() {
         })}
       </div>
 
-      {/* Charts */}
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#101426] p-5">
           <h2 className="font-heading text-sm font-semibold">Monthly Enquiries & Demo Requests</h2>
@@ -193,15 +210,15 @@ export default function AdminDashboardPage() {
         </div>
 
         <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#101426] p-5">
-          <h2 className="font-heading text-sm font-semibold">Product-Wise Leads</h2>
+          <h2 className="font-heading text-sm font-semibold">Approved Review Rating Distribution</h2>
           <div className="mt-4 h-64">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data?.charts.productWiseLeads || []}>
+              <BarChart data={data?.charts.ratingDistribution || []}>
                 <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.15} />
-                <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                <XAxis dataKey="rating" tick={{ fontSize: 11 }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Bar dataKey="value" fill="#635BFF" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="count" fill="#F59E0B" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -232,9 +249,7 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* Live Widgets */}
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Recent Enquiries */}
         <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#101426] p-5">
           <div className="flex items-center justify-between">
             <h2 className="font-heading text-sm font-semibold">Recent Enquiries</h2>
@@ -260,7 +275,6 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        {/* Upcoming Demos */}
         <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#101426] p-5">
           <div className="flex items-center justify-between">
             <h2 className="font-heading text-sm font-semibold">Upcoming Demos</h2>
@@ -288,29 +302,28 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        {/* Quick Actions & Pending Content */}
         <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#101426] p-5 space-y-5">
           <div>
             <h2 className="font-heading text-sm font-semibold">Quick Actions</h2>
             <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-              <Link href="/admin/products" className="flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-white/10 p-2.5 hover:border-[#635BFF]">
-                <Plus className="h-3.5 w-3.5 text-[#635BFF]" /> New Product
+              <Link href="/admin/hero-slider" className="flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-white/10 p-2.5 hover:border-[#635BFF]">
+                <Plus className="h-3.5 w-3.5 text-[#635BFF]" /> Hero Slider
               </Link>
-              <Link href="/admin/blog" className="flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-white/10 p-2.5 hover:border-[#635BFF]">
-                <Plus className="h-3.5 w-3.5 text-[#635BFF]" /> Write Blog
+              <Link href="/admin/reviews" className="flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-white/10 p-2.5 hover:border-[#635BFF]">
+                <Star className="h-3.5 w-3.5 text-amber-500" /> Moderate Reviews
               </Link>
-              <Link href="/admin/page-builder" className="flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-white/10 p-2.5 hover:border-[#635BFF]">
-                <Plus className="h-3.5 w-3.5 text-[#635BFF]" /> Build Page
+              <Link href="/admin/services" className="flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-white/10 p-2.5 hover:border-[#635BFF]">
+                <Wrench className="h-3.5 w-3.5 text-[#635BFF]" /> Services
               </Link>
-              <Link href="/admin/leads" className="flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-white/10 p-2.5 hover:border-[#635BFF]">
-                <Target className="h-3.5 w-3.5 text-[#10B981]" /> Lead CRM
+              <Link href="/admin/partnership-enquiries" className="flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-white/10 p-2.5 hover:border-[#635BFF]">
+                <Handshake className="h-3.5 w-3.5 text-[#10B981]" /> Partners
               </Link>
             </div>
           </div>
 
           <div>
             <h3 className="font-heading text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Latest Activity & Applications
+              Latest Activity
             </h3>
             <div className="mt-2 space-y-1.5 text-xs">
               {(data?.widgets.recentActivities || []).slice(0, 4).map((act) => (

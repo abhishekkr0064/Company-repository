@@ -497,6 +497,9 @@ export async function ensureSeedData(): Promise<void> {
     });
   }
 
+  const { ensureEnterpriseSeedData } = await import('./enterpriseSeed');
+  await ensureEnterpriseSeedData();
+
   seeded = true;
 }
 

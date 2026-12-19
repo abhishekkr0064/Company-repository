@@ -24,11 +24,50 @@ export function buildCookieOptions(req: Request, maxAgeMs: number) {
   };
 }
 
-export function hasPermission(permissions: string[], moduleName: string, action: 'read' | 'write'): boolean {
+export type PermissionAction =
+  | 'read'
+  | 'write'
+  | 'create'
+  | 'edit'
+  | 'publish'
+  | 'approve'
+  | 'archive'
+  | 'delete'
+  | 'export'
+  | 'reorder';
+
+const LEGACY_MODULE_MAP: Record<string, string[]> = {
+  homepage: ['pages'],
+  sliders: ['pages'],
+  services: ['content', 'pages'],
+  industries: ['content', 'pages'],
+  customers: ['content', 'crm'],
+  reviews: ['content'],
+  partners: ['content', 'crm'],
+  statistics: ['content'],
+  case_studies: ['content'],
+  animations: ['settings', 'pages'],
+};
+
+export function hasPermission(
+  permissions: string[],
+  moduleName: string,
+  action: PermissionAction
+): boolean {
   if (permissions.includes('*')) return true;
-  if (permissions.includes(`${moduleName}:*`)) return true;
-  if (permissions.includes(`${moduleName}:${action}`)) return true;
-  if (action === 'read' && permissions.includes(`${moduleName}:write`)) return true;
+  const candidates = [moduleName, ...(LEGACY_MODULE_MAP[moduleName] || [])];
+  for (const mod of candidates) {
+    if (permissions.includes(`${mod}:*`)) return true;
+    if (permissions.includes(`${mod}:${action}`)) return true;
+    if (action === 'read' && permissions.includes(`${mod}:write`)) return true;
+    if (
+      ['create', 'edit', 'publish', 'approve', 'archive', 'delete', 'reorder'].includes(action) &&
+      permissions.includes(`${mod}:write`)
+    ) {
+      return true;
+    }
+    if (action === 'export' && permissions.includes(`${mod}:read`)) return true;
+  }
   return false;
 }
 
@@ -114,7 +153,7 @@ export async function requireAdminAuth(
   next();
 }
 
-export function requirePermission(moduleName: string, action: 'read' | 'write') {
+export function requirePermission(moduleName: string, action: PermissionAction) {
   return (req: AuthedRequest, res: Response, next: NextFunction): void => {
     if (!req.admin) {
       res.status(401).json({ message: 'Authentication required.' });

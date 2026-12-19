@@ -1,7 +1,13 @@
 import crypto from 'node:crypto';
-import { BlogPostModel } from '../models/Content';
+import { BlogPostModel, TestimonialModel } from '../models/Content';
 import { PageModel } from '../models/Cms';
 import { DemoRequestModel, JobApplicationModel, LeadModel } from '../models/Crm';
+import {
+  CustomerModel,
+  PartnerModel,
+  PartnershipEnquiryModel,
+  ServiceModel,
+} from '../models/Enterprise';
 import { ProductModel } from '../models/Product';
 import { AnalyticsEventModel, AuditLogModel, SiteSettingsModel } from '../models/System';
 
@@ -72,6 +78,13 @@ export const analyticsService = {
       draftPages,
       draftBlogs,
       pageViews,
+      publishedServices,
+      totalCustomers,
+      activePartners,
+      totalReviews,
+      pendingReviews,
+      partnershipEnquiries,
+      approvedReviewsForRatings,
     ] = await Promise.all([
       ProductModel.countDocuments({ status: { $ne: 'archived' } }),
       ProductModel.countDocuments({ status: 'published' }),
@@ -97,6 +110,15 @@ export const analyticsService = {
       PageModel.find({ status: 'draft' }).select('title slug updatedAt').limit(5).lean(),
       BlogPostModel.find({ status: 'draft' }).select('title slug updatedAt').limit(5).lean(),
       AnalyticsEventModel.countDocuments({ eventType: 'page_view', ...dateQuery }),
+      ServiceModel.countDocuments({ status: 'published' }),
+      CustomerModel.countDocuments({ isActive: true }),
+      PartnerModel.countDocuments({ isActive: true }),
+      TestimonialModel.countDocuments(),
+      TestimonialModel.countDocuments({ moderationStatus: 'Pending' }),
+      PartnershipEnquiryModel.countDocuments(dateQuery),
+      TestimonialModel.find({ moderationStatus: 'Approved', publicationConsent: true })
+        .select('rating')
+        .lean(),
     ]);
 
     const productMap = new Map<string, number>();
@@ -137,10 +159,28 @@ export const analyticsService = {
       monthBuckets.push({ month: label, enquiries, demos });
     }
 
+    const serviceMap = new Map<string, number>();
+    for (const lead of leadsAll) {
+      const key = String((lead as { serviceId?: string; topic?: string }).serviceId || lead.topic || 'General');
+      serviceMap.set(key, (serviceMap.get(key) || 0) + 1);
+    }
+    const serviceWiseLeads = Array.from(serviceMap.entries()).map(([name, value]) => ({ name, value }));
+
+    const ratingDistribution = [5, 4, 3, 2, 1].map((star) => ({
+      rating: `${star} Star`,
+      count: approvedReviewsForRatings.filter((r) => Math.round(Number(r.rating) || 0) === star).length,
+    }));
+
     return {
       kpis: {
         totalProducts,
         publishedProducts,
+        publishedServices,
+        totalCustomers,
+        activePartners,
+        totalReviews,
+        pendingReviews,
+        partnershipEnquiries,
         totalEnquiries,
         newLeads,
         demoRequests,
@@ -153,8 +193,10 @@ export const analyticsService = {
       charts: {
         monthlyEnquiries: monthBuckets,
         productWiseLeads,
+        serviceWiseLeads,
         leadConversion,
         leadSources,
+        ratingDistribution,
       },
       widgets: {
         recentEnquiries,

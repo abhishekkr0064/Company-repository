@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Cpu, Database, Lock, Smartphone } from 'lucide-react';
-import { TechNetwork3D } from '@/components/three/TechNetwork3D';
+import { TechnologyArchitectureVisual } from '@/components/technology/TechnologyArchitectureVisual';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { IMAGE_ASSETS } from '@/constants/assets';
 import { buildPageMetadata } from '@/lib/seo';
@@ -44,49 +44,54 @@ const PILLARS = [
 
 export default function TechnologyPage() {
   return (
-    <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-16">
+    <section className="container-editorial py-12 sm:py-16 space-y-16">
       <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Technology' }]} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-        <div className="lg:col-span-6 space-y-4">
-          <p className="font-tech text-xs uppercase tracking-wider text-[#635BFF] dark:text-[#00D4FF]">
-            Platform Engineering
-          </p>
-          <h1 className="text-3xl sm:text-5xl font-display font-bold tracking-tight text-slate-900 dark:text-white">
-            Reliable Architecture Across Cloud, Web &amp; Field Devices
-          </h1>
-          <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
-            AVERIQO builds software systems engineered to run continuously under real institutional and field constraints—combining multi-tenant governance with offline mobile resilience.
-          </p>
-          <div className="pt-2">
-            <Link
-              href="/book-demo"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#635BFF] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#5248F5]"
-            >
-              <span>Speak With Our Architects</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </div>
-
-        <div className="lg:col-span-6">
-          <TechNetwork3D />
+      <div className="max-w-3xl space-y-4">
+        <p className="text-xs font-semibold uppercase tracking-[0.09em] text-[#5846E8] dark:text-[#8979FF]">
+          Platform Engineering
+        </p>
+        <h1 className="hero-title text-[#101828] dark:text-[#F8FAFC]">
+          Reliable Architecture Across Cloud, Web &amp; Field Devices
+        </h1>
+        <p className="editorial-body text-[#475467] dark:text-[#CBD5E1]">
+          AVERIQO builds software systems engineered to run continuously under real institutional
+          and field constraints—combining multi-tenant governance with offline mobile resilience.
+        </p>
+        <div className="pt-2 flex flex-wrap gap-3">
+          <Link
+            href="/book-demo"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#5846E8] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#4736D6]"
+          >
+            <span>Speak With Our Architects</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+          <Link
+            href="/security"
+            className="inline-flex min-h-[44px] items-center rounded-lg border border-[#D0D5DD] px-5 py-2.5 text-sm font-semibold text-[#101828] hover:bg-[#F7F9FC] dark:border-[#334155] dark:text-[#F8FAFC]"
+          >
+            Security Overview
+          </Link>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <TechnologyArchitectureVisual />
+
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {PILLARS.map((p) => {
           const Icon = p.icon;
           return (
             <div
               key={p.title}
-              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#101426] p-6 space-y-3"
+              className="rounded-xl border border-[#E4E7EC] bg-white p-6 space-y-3 dark:border-[#1F2937] dark:bg-[#111827]"
             >
-              <Icon className="h-5 w-5 text-[#635BFF] dark:text-[#00D4FF]" />
-              <h2 className="text-lg font-display font-semibold text-slate-900 dark:text-white">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#5846E8]/10 text-[#5846E8] dark:bg-[#8979FF]/15 dark:text-[#8979FF]">
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <h2 className="text-lg font-semibold text-[#101828] dark:text-[#F8FAFC]">
                 {p.title}
               </h2>
-              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              <p className="text-sm text-[#475467] dark:text-[#CBD5E1] leading-relaxed">
                 {p.description}
               </p>
             </div>
@@ -94,11 +99,12 @@ export default function TechnologyPage() {
         })}
       </div>
 
-      <div className="relative aspect-[16/7] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800">
+      <div className="relative aspect-[16/7] rounded-2xl overflow-hidden border border-[#E4E7EC] dark:border-[#1F2937]">
         <Image
           src={IMAGE_ASSETS.technologyCloud}
           alt="AVERIQO multi-tenant infrastructure topology"
           fill
+          sizes="(max-width: 1360px) 100vw, 1360px"
           referrerPolicy="no-referrer"
           className="object-cover"
         />

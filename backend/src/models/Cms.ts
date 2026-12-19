@@ -114,6 +114,44 @@ const HomepageConfigSchema = new Schema(
       secondaryLabel: { type: String, default: 'Explore Our Products' },
       secondaryHref: { type: String, default: '/products' },
     },
+    sections: {
+      type: [
+        {
+          key: { type: String, required: true },
+          name: { type: String, required: true },
+          eyebrow: { type: String, default: '' },
+          heading: { type: String, default: '' },
+          subheading: { type: String, default: '' },
+          description: { type: String, default: '' },
+          backgroundColor: { type: String, default: '' },
+          backgroundImage: { type: String, default: '' },
+          textColor: { type: String, default: '' },
+          ctaText: { type: String, default: '' },
+          ctaUrl: { type: String, default: '' },
+          layoutStyle: { type: String, default: 'default' },
+          animationStyle: { type: String, default: 'fade' },
+          desktopVisible: { type: Boolean, default: true },
+          mobileVisible: { type: Boolean, default: true },
+          displayOrder: { type: Number, default: 0 },
+          isActive: { type: Boolean, default: true },
+          status: { type: String, enum: ['draft', 'published'], default: 'published' },
+        },
+      ],
+      default: [],
+    },
+    status: { type: String, enum: ['draft', 'published'], default: 'published' },
+    publishAt: { type: Date, default: null },
+    revisions: {
+      type: [
+        {
+          savedAt: { type: Date, default: Date.now },
+          savedBy: { type: String, default: 'system' },
+          note: { type: String, default: '' },
+          snapshot: { type: Schema.Types.Mixed, default: {} },
+        },
+      ],
+      default: [],
+    },
   },
   { timestamps: true }
 );

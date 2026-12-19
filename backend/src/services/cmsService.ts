@@ -30,6 +30,8 @@ export const cmsService = {
       homepage: homepage || null,
       menus,
       seo,
+      animationSettings: (settings as { animationSettings?: unknown } | null)?.animationSettings || null,
+      appearance: (settings as { appearance?: unknown } | null)?.appearance || null,
       threeSettings: settings?.threeSettings || null,
     };
   },
@@ -69,7 +71,13 @@ export const cmsService = {
   },
 
   async listPublishedTestimonials() {
-    return TestimonialModel.find({ status: 'published', verified: true }).sort({ createdAt: -1 }).lean();
+    return TestimonialModel.find({
+      moderationStatus: 'Approved',
+      publicationConsent: true,
+    })
+      .select('-email -phone')
+      .sort({ featured: -1, displayOrder: 1, approvedDate: -1, createdAt: -1 })
+      .lean();
   },
 
   async listPublishedFaqs() {
@@ -81,7 +89,9 @@ export const cmsService = {
   },
 
   async listVerifiedStatistics() {
-    return StatisticModel.find({ verified: true }).sort({ sortOrder: 1 }).lean();
+    return StatisticModel.find({ verified: true, isActive: { $ne: false } })
+      .sort({ sortOrder: 1 })
+      .lean();
   },
 
   async listPublishedTeam() {

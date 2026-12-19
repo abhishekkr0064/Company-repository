@@ -6,17 +6,22 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import {
   Activity,
+  ArrowLeftRight,
+  Award,
   BarChart3,
   Bell,
   Blocks,
   Box,
   Briefcase,
+  Building2,
   CalendarClock,
   ChevronRight,
   CreditCard,
   FileCheck2,
   FileText,
+  Film,
   Globe,
+  Handshake,
   HelpCircle,
   Home,
   Image as ImageIcon,
@@ -30,18 +35,21 @@ import {
   Moon,
   Navigation,
   Newspaper,
-  Orbit,
   PanelLeftClose,
   PanelLeftOpen,
   Search,
   Settings,
   Shield,
+  SlidersHorizontal,
   Sparkles,
   Sun,
   Tags,
   Target,
+  TrendingUp,
   UserCheck,
   Users,
+  Workflow,
+  Wrench,
   X,
 } from 'lucide-react';
 import { AveriqoLogo } from '@/components/brand/AveriqoLogo';
@@ -57,38 +65,94 @@ export interface SidebarNavItem {
   icon: React.ComponentType<{ className?: string }>;
 }
 
-export const ADMIN_SIDEBAR_ITEMS: SidebarNavItem[] = [
-  { num: '01', label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
-  { num: '02', label: 'Website Management', href: '/admin/pages', icon: Globe },
-  { num: '03', label: 'Homepage Management', href: '/admin/homepage', icon: Home },
-  { num: '04', label: 'Page Builder', href: '/admin/page-builder', icon: Blocks },
-  { num: '05', label: 'Products', href: '/admin/products', icon: Box },
-  { num: '06', label: 'Product Features', href: '/admin/product-features', icon: ListChecks },
-  { num: '07', label: 'Product Pricing', href: '/admin/pricing', icon: CreditCard },
-  { num: '08', label: 'Solutions', href: '/admin/solutions', icon: Layers },
-  { num: '09', label: 'Demo Requests', href: '/admin/demos', icon: CalendarClock },
-  { num: '10', label: 'Contact Enquiries', href: '/admin/enquiries', icon: Mail },
-  { num: '11', label: 'Lead Management', href: '/admin/leads', icon: Target },
-  { num: '12', label: 'Blog Management', href: '/admin/blog', icon: Newspaper },
-  { num: '13', label: 'Categories and Tags', href: '/admin/taxonomy', icon: Tags },
-  { num: '14', label: 'Case Studies', href: '/admin/case-studies', icon: FileCheck2 },
-  { num: '15', label: 'Testimonials', href: '/admin/testimonials', icon: MessageSquareQuote },
-  { num: '16', label: 'FAQs', href: '/admin/faqs', icon: HelpCircle },
-  { num: '17', label: 'Product Updates', href: '/admin/updates', icon: Sparkles },
-  { num: '18', label: 'Careers', href: '/admin/careers', icon: Briefcase },
-  { num: '19', label: 'Job Applications', href: '/admin/applications', icon: FileText },
-  { num: '20', label: 'Team Members', href: '/admin/team', icon: UserCheck },
-  { num: '21', label: 'Media Library', href: '/admin/media', icon: ImageIcon },
-  { num: '22', label: 'Navigation Management', href: '/admin/navigation', icon: Navigation },
-  { num: '23', label: 'SEO Management', href: '/admin/seo', icon: Search },
-  { num: '24', label: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
-  { num: '25', label: 'Email Templates', href: '/admin/email-templates', icon: Mail },
-  { num: '26', label: 'Users and Roles', href: '/admin/users', icon: Users },
-  { num: '27', label: 'Activity Logs', href: '/admin/activity-logs', icon: Activity },
-  { num: '28', label: 'Website Settings', href: '/admin/settings', icon: Settings },
-  { num: '29', label: 'Three.js Settings', href: '/admin/threejs', icon: Orbit },
-  { num: '30', label: 'Security Settings', href: '/admin/security', icon: Shield },
+export interface SidebarNavGroup {
+  label: string;
+  items: SidebarNavItem[];
+}
+
+export const ADMIN_SIDEBAR_GROUPS: SidebarNavGroup[] = [
+  {
+    label: 'Overview',
+    items: [
+      { num: '01', label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
+      { num: '02', label: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
+    ],
+  },
+  {
+    label: 'Website Content',
+    items: [
+      { num: '03', label: 'Homepage Sections', href: '/admin/homepage', icon: Home },
+      { num: '04', label: 'Hero Slider', href: '/admin/hero-slider', icon: Film },
+      { num: '05', label: 'Animation Settings', href: '/admin/animation-settings', icon: SlidersHorizontal },
+      { num: '06', label: 'Pages', href: '/admin/pages', icon: Globe },
+      { num: '07', label: 'Page Builder', href: '/admin/page-builder', icon: Blocks },
+      { num: '08', label: 'Navigation Menus', href: '/admin/navigation', icon: Navigation },
+      { num: '09', label: 'Why Choose Us', href: '/admin/why-choose-us', icon: Award },
+      { num: '10', label: 'Implementation Steps', href: '/admin/implementation-process', icon: Workflow },
+    ],
+  },
+  {
+    label: 'Products & Solutions',
+    items: [
+      { num: '11', label: 'Products', href: '/admin/products', icon: Box },
+      { num: '12', label: 'Product Features', href: '/admin/product-features', icon: ListChecks },
+      { num: '13', label: 'Product Media', href: '/admin/product-media', icon: ImageIcon },
+      { num: '14', label: 'Product Pricing', href: '/admin/pricing', icon: CreditCard },
+      { num: '15', label: 'Solutions', href: '/admin/solutions', icon: Layers },
+      { num: '16', label: 'Services', href: '/admin/services', icon: Wrench },
+      { num: '17', label: 'Industries', href: '/admin/industries', icon: Building2 },
+    ],
+  },
+  {
+    label: 'Trust & Social Proof',
+    items: [
+      { num: '18', label: 'Customers', href: '/admin/customers', icon: Building2 },
+      { num: '19', label: 'Statistics', href: '/admin/statistics', icon: TrendingUp },
+      { num: '20', label: 'Reviews & Moderation', href: '/admin/reviews', icon: MessageSquareQuote },
+      { num: '21', label: 'Testimonials', href: '/admin/testimonials', icon: MessageSquareQuote },
+      { num: '22', label: 'Case Studies', href: '/admin/case-studies', icon: FileCheck2 },
+      { num: '23', label: 'Partners', href: '/admin/partners', icon: Handshake },
+      { num: '24', label: 'Partner Categories', href: '/admin/partner-categories', icon: Tags },
+    ],
+  },
+  {
+    label: 'CRM & Enquiries',
+    items: [
+      { num: '25', label: 'Lead Management', href: '/admin/leads', icon: Target },
+      { num: '26', label: 'Demo Requests', href: '/admin/demos', icon: CalendarClock },
+      { num: '27', label: 'Contact Enquiries', href: '/admin/enquiries', icon: Mail },
+      { num: '28', label: 'Partnership Enquiries', href: '/admin/partnership-enquiries', icon: Handshake },
+      { num: '29', label: 'Newsletter', href: '/admin/newsletter', icon: Mail },
+    ],
+  },
+  {
+    label: 'Publishing & People',
+    items: [
+      { num: '30', label: 'Blog Management', href: '/admin/blog', icon: Newspaper },
+      { num: '31', label: 'Categories & Tags', href: '/admin/taxonomy', icon: Tags },
+      { num: '32', label: 'FAQs', href: '/admin/faqs', icon: HelpCircle },
+      { num: '33', label: 'Product Updates', href: '/admin/updates', icon: Sparkles },
+      { num: '34', label: 'Careers', href: '/admin/careers', icon: Briefcase },
+      { num: '35', label: 'Job Applications', href: '/admin/applications', icon: FileText },
+      { num: '36', label: 'Team Members', href: '/admin/team', icon: UserCheck },
+      { num: '37', label: 'Media Library', href: '/admin/media', icon: ImageIcon },
+    ],
+  },
+  {
+    label: 'System & Governance',
+    items: [
+      { num: '38', label: 'SEO Management', href: '/admin/seo', icon: Search },
+      { num: '39', label: 'Redirects', href: '/admin/redirects', icon: ArrowLeftRight },
+      { num: '40', label: 'Email Templates', href: '/admin/email-templates', icon: Mail },
+      { num: '41', label: 'Users & Roles', href: '/admin/users', icon: Users },
+      { num: '42', label: 'Activity Logs', href: '/admin/activity-logs', icon: Activity },
+      { num: '43', label: 'Website Settings', href: '/admin/settings', icon: Settings },
+      { num: '44', label: 'Security Settings', href: '/admin/security', icon: Shield },
+    ],
+  },
 ];
+
+export const ADMIN_SIDEBAR_ITEMS: SidebarNavItem[] = ADMIN_SIDEBAR_GROUPS.flatMap((g) => g.items);
 
 function AdminSidebarBody({
   pathname,
@@ -123,28 +187,37 @@ function AdminSidebarBody({
         </button>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-2.5 py-3 space-y-0.5" aria-label="Admin Sidebar">
-        {ADMIN_SIDEBAR_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const active = pathname === item.href;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setMobileOpen(false)}
-              title={collapsed ? item.label : undefined}
-              className={cn(
-                'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors',
-                active
-                  ? 'bg-[#635BFF] text-white shadow-sm'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-[#A1ABC3] dark:hover:bg-[#151A2E] dark:hover:text-white'
-              )}
-            >
-              <Icon className="h-4 w-4 shrink-0" />
-              {!collapsed && <span className="truncate">{item.label}</span>}
-            </Link>
-          );
-        })}
+      <nav className="flex-1 overflow-y-auto px-2.5 py-3 space-y-4" aria-label="Admin Sidebar">
+        {ADMIN_SIDEBAR_GROUPS.map((group) => (
+          <div key={group.label} className="space-y-0.5">
+            {!collapsed && (
+              <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                {group.label}
+              </p>
+            )}
+            {group.items.map((item) => {
+              const Icon = item.icon;
+              const active = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  title={collapsed ? item.label : undefined}
+                  className={cn(
+                    'flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors',
+                    active
+                      ? 'bg-[#635BFF] text-white shadow-sm'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-[#A1ABC3] dark:hover:bg-[#151A2E] dark:hover:text-white'
+                  )}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  {!collapsed && <span className="truncate">{item.label}</span>}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
 
         <button
           type="button"
@@ -185,7 +258,12 @@ export default function AdminShell({
     queryKey: ['admin-notifications'],
     queryFn: () =>
       apiRequest<{
-        kpis?: { newLeads: number; demoRequests: number; jobApplications: number };
+        kpis?: {
+          newLeads: number;
+          demoRequests: number;
+          jobApplications: number;
+          pendingReviews?: number;
+        };
         widgets?: { recentEnquiries?: Array<{ _id: string; fullName: string; topic?: string; type: string }> };
       }>('/admin/dashboard?range=7d'),
     enabled: Boolean(user),
@@ -197,7 +275,7 @@ export default function AdminShell({
     if (!q) return [];
     return ADMIN_SIDEBAR_ITEMS.filter(
       (item) => item.label.toLowerCase().includes(q) || item.num.includes(q)
-    ).slice(0, 6);
+    ).slice(0, 8);
   }, [globalQuery]);
 
   if (loading || !user) {
@@ -212,6 +290,7 @@ export default function AdminShell({
   }
 
   const currentItem = ADMIN_SIDEBAR_ITEMS.find((i) => i.href === pathname);
+  const alertCount = (notifData?.kpis?.newLeads || 0) + (notifData?.kpis?.pendingReviews || 0);
 
   return (
     <div className="min-h-screen bg-[#F7F8FC] text-slate-900 dark:bg-[#080B16] dark:text-white flex">
@@ -259,7 +338,6 @@ export default function AdminShell({
 
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Top Navbar */}
         <header className="sticky top-0 z-30 h-16 border-b border-slate-200 dark:border-white/10 bg-white/90 dark:bg-[#0C1020]/90 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -283,7 +361,6 @@ export default function AdminShell({
           </div>
 
           <div className="flex items-center gap-2.5">
-            {/* Global Search */}
             <div className="relative hidden md:block w-60">
               <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
@@ -322,7 +399,6 @@ export default function AdminShell({
               <span>View Site</span>
             </Link>
 
-            {/* Notifications */}
             <div className="relative">
               <button
                 type="button"
@@ -331,9 +407,9 @@ export default function AdminShell({
                 className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-[#151A2E]"
               >
                 <Bell className="h-4 w-4" />
-                {(notifData?.kpis?.newLeads || 0) > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#635BFF] text-[10px] font-bold text-white">
-                    {notifData?.kpis?.newLeads}
+                {alertCount > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#635BFF] px-1 text-[10px] font-bold text-white">
+                    {alertCount}
                   </span>
                 )}
               </button>
@@ -350,6 +426,17 @@ export default function AdminShell({
                     </button>
                   </div>
                   <div className="mt-2 space-y-2 text-xs">
+                    {(notifData?.kpis?.pendingReviews || 0) > 0 && (
+                      <Link
+                        href="/admin/reviews"
+                        onClick={() => setNotifOpen(false)}
+                        className="block rounded-lg bg-amber-50 dark:bg-amber-950/30 p-2 text-amber-800 dark:text-amber-200"
+                      >
+                        <p className="font-medium">
+                          {notifData?.kpis?.pendingReviews} review(s) awaiting verification
+                        </p>
+                      </Link>
+                    )}
                     {(notifData?.widgets?.recentEnquiries || []).slice(0, 4).map((item) => (
                       <Link
                         key={item._id}
@@ -363,15 +450,15 @@ export default function AdminShell({
                         </p>
                       </Link>
                     ))}
-                    {(notifData?.widgets?.recentEnquiries || []).length === 0 && (
-                      <p className="py-3 text-center text-slate-500">All caught up.</p>
-                    )}
+                    {(notifData?.widgets?.recentEnquiries || []).length === 0 &&
+                      (notifData?.kpis?.pendingReviews || 0) === 0 && (
+                        <p className="py-3 text-center text-slate-500">All caught up.</p>
+                      )}
                   </div>
                 </div>
               )}
             </div>
 
-            {/* Theme */}
             <button
               type="button"
               onClick={toggleTheme}
@@ -381,7 +468,6 @@ export default function AdminShell({
               {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
 
-            {/* User Profile */}
             <div className="hidden sm:flex items-center gap-2 rounded-lg border border-slate-200 dark:border-white/10 px-2.5 py-1">
               <div className="h-6 w-6 rounded-full bg-[#635BFF] text-white text-xs font-bold flex items-center justify-center">
                 {user.name.slice(0, 1).toUpperCase()}
@@ -394,7 +480,6 @@ export default function AdminShell({
           </div>
         </header>
 
-        {/* Page Body */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto">
           <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>

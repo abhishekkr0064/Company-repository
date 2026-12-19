@@ -1,4 +1,5 @@
 import type { StaticImageData } from 'next/image';
+export * from './enterprise';
 
 export type ProductThemeKey = 'scholastica' | 'workventory' | 'averiqo';
 

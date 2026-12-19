@@ -2,10 +2,18 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { motion } from 'motion/react';
-import { ArrowRight, ArrowUpRight, Check, GraduationCap, Users } from 'lucide-react';
-import { HeroEcosystem3D } from '@/components/three/HeroEcosystem3D';
-import { TechNetwork3D } from '@/components/three/TechNetwork3D';
+import { ArrowRight, ArrowUpRight, Check, MessageSquarePlus, Handshake } from 'lucide-react';
+import { AnimatedCounter, AnimatedHeading, FadeInSection } from '@/components/animations';
+import {
+  CaseStudySlider,
+  HeroSlider,
+  IndustrySlider,
+  LogoSlider,
+  PartnerSlider,
+  ScreenshotSlider,
+  TestimonialSlider,
+} from '@/components/sliders';
+import { TechnologyArchitectureVisual } from '@/components/technology/TechnologyArchitectureVisual';
 import { ProductDashboardPreview } from '@/components/products/ProductDashboardPreview';
 import {
   Accordion,
@@ -13,23 +21,28 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
-import { Button } from '@/components/ui/button';
-import { HOME_COPY } from '@/data/site';
+import { ABOUT_HIGHLIGHTS, IMPLEMENTATION_STAGES, INDUSTRY_PROFILES, SERVICE_OFFERINGS, WHY_CHOOSE_ITEMS } from '@/data/enterprise';
 import { cn } from '@/lib/utils';
 import type {
   BlogPost,
   CaseStudy,
   CompanyStatistic,
+  CustomerLogoItem,
+  ExtendedTestimonial,
   FAQItem,
+  HeroSlide,
+  ImplementationStage,
+  IndustryProfile,
+  PartnerItem,
   ProductData,
-  TestimonialItem,
+  ServiceOffering,
+  SliderAnimationSettings,
+  WhyChooseItem,
 } from '@/types';
 import { HomeProductExperience } from './HomeProductExperience';
-import {
-  CaseStudiesSection,
-  TestimonialsCarousel,
-  VerifiedStatsSection,
-} from './DynamicTrustSections';
+import { ImplementationTimeline } from './ImplementationTimeline';
+import { ServicesShowcase } from './ServicesShowcase';
+import { WhyChooseAccordion } from './WhyChooseAccordion';
 
 export interface HomepageCmsConfig {
   hero?: {
@@ -62,19 +75,16 @@ interface HomeSectionsProps {
   faqs: FAQItem[];
   statistics: CompanyStatistic[];
   caseStudies: CaseStudy[];
-  testimonials: TestimonialItem[];
+  testimonials: ExtendedTestimonial[];
+  customers?: CustomerLogoItem[];
+  partners?: PartnerItem[];
+  heroSlides: HeroSlide[];
+  services?: ServiceOffering[];
+  industries?: IndustryProfile[];
+  whyChooseItems?: WhyChooseItem[];
+  implementationStages?: ImplementationStage[];
+  animationSettings?: SliderAnimationSettings;
   homepage?: HomepageCmsConfig | null;
-}
-
-const LEGACY_EYEBROWS = new Set(['Product-Driven Technology Company']);
-const LEGACY_LINE1 = new Set(['Intelligent Products.']);
-const LEGACY_LINE2 = new Set(['Limitless Possibilities.']);
-const LEGACY_INTRO_HEADING = new Set(['We Build Software That Makes Work Simpler.']);
-
-function resolveCopy(value: string | undefined, legacySet: Set<string>, fallback: string): string {
-  const trimmed = value?.trim();
-  if (!trimmed || legacySet.has(trimmed)) return fallback;
-  return trimmed;
 }
 
 export function HomeSections({
@@ -84,267 +94,239 @@ export function HomeSections({
   statistics,
   caseStudies,
   testimonials,
+  customers = [],
+  partners = [],
+  heroSlides,
+  services = SERVICE_OFFERINGS,
+  industries = INDUSTRY_PROFILES,
+  whyChooseItems = WHY_CHOOSE_ITEMS,
+  implementationStages = IMPLEMENTATION_STAGES,
+  animationSettings,
   homepage,
 }: HomeSectionsProps) {
-  const [heroActiveSlug, setHeroActiveSlug] = React.useState<string | null>(null);
+  const [visibleBlogCount, setVisibleBlogCount] = React.useState(3);
+  const [activeFaqCategory, setActiveFaqCategory] = React.useState('All');
 
-  const heroEyebrow = resolveCopy(homepage?.hero?.eyebrow, LEGACY_EYEBROWS, HOME_COPY.hero.eyebrow);
-  const heroLine1 = resolveCopy(
-    homepage?.hero?.headingLine1,
-    LEGACY_LINE1,
-    HOME_COPY.hero.headingLine1
-  );
-  const heroLine2 = resolveCopy(
-    homepage?.hero?.headingLine2,
-    LEGACY_LINE2,
-    HOME_COPY.hero.headingLine2
-  );
-  const heroDescription =
-    homepage?.hero?.description &&
-    !homepage.hero.description.includes('AVERIQO TECHNOLOGIES builds intelligent software products')
-      ? homepage.hero.description
-      : HOME_COPY.hero.description;
-  const heroPrimaryLabel = homepage?.hero?.primaryCtaLabel?.trim() || HOME_COPY.hero.primaryCta.label;
-  const heroPrimaryHref = homepage?.hero?.primaryCtaHref?.trim() || HOME_COPY.hero.primaryCta.href;
-  const heroSecondaryLabel =
-    homepage?.hero?.secondaryCtaLabel?.trim() || HOME_COPY.hero.secondaryCta.label;
-  const heroSecondaryHref =
-    homepage?.hero?.secondaryCtaHref?.trim() || HOME_COPY.hero.secondaryCta.href;
+  const verifiedStats = statistics.filter((s) => s.verified && Number.isFinite(s.value));
+  const approvedCustomers = customers.filter((c) => c.publicationStatus === 'published' && Boolean(c.logoUrl));
+  const verifiedTestimonials = testimonials.filter((t) => t.verified);
+  const approvedPartners = partners.filter((p) => p.publicationStatus === 'published' && Boolean(p.logoUrl));
+  const approvedCaseStudies = caseStudies.filter((c) => c.approved !== false);
 
-  const introHeading = resolveCopy(
-    homepage?.intro?.heading,
-    LEGACY_INTRO_HEADING,
-    HOME_COPY.intro.heading
-  );
+  const faqCategories = React.useMemo(() => {
+    const unique = new Set<string>(['All']);
+    for (const item of faqs) {
+      if (item.category) unique.add(item.category);
+    }
+    return Array.from(unique);
+  }, [faqs]);
+
+  const filteredFaqs = React.useMemo(() => {
+    if (activeFaqCategory === 'All') return faqs;
+    return faqs.filter((item) => item.category === activeFaqCategory);
+  }, [faqs, activeFaqCategory]);
+
+  const visibleBlogs = blogs.slice(0, visibleBlogCount);
+  const introHeading =
+    homepage?.intro?.heading?.trim() || 'Purpose-Built Software for Connected Operations.';
   const introDescription =
-    homepage?.intro?.description &&
-    !homepage.intro.description.startsWith('At AVERIQO TECHNOLOGIES, we develop software products')
-      ? homepage.intro.description
-      : HOME_COPY.intro.description;
-
-  const scholastica = products.find((p) => p.slug === 'scholastica-erp');
-  const workventory = products.find((p) => p.slug === 'workventory');
+    homepage?.intro?.description?.trim() ||
+    'AVERIQO TECHNOLOGIES develops dependable, easy-to-adopt software products designed for real schools, growing businesses and distributed teams.';
+  const finalHeading =
+    homepage?.finalCta?.heading?.trim() || 'Ready to simplify your everyday operations?';
+  const finalDescription =
+    homepage?.finalCta?.description?.trim() ||
+    'Schedule a focused walkthrough of Scholastica ERP or Workventory with our product specialists.';
 
   return (
-    <div className="bg-[#FAFAFC] dark:bg-[#08090D]">
-      {/* SECTION 01 — IMMERSIVE FULL-WIDTH HERO */}
-      <section className="relative overflow-x-clip border-b border-[#E7E8EE] dark:border-[#242730]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(65%_58%_at_76%_44%,rgba(88,70,232,0.08),transparent_72%)] dark:bg-[radial-gradient(65%_58%_at_76%_44%,rgba(137,121,255,0.12),transparent_72%)]"
+    <div className="bg-white dark:bg-[#0B1120]">
+      {/* 01. FULL-WIDTH 4-SLIDE HERO CAROUSEL */}
+      <HeroSlider
+        slides={heroSlides}
+        autoplayMs={animationSettings?.heroAutoplayMs ?? 6000}
+        initialAutoplay={animationSettings?.autoplayEnabled ?? true}
+      />
+
+      {/* 02. VERIFIED CUSTOMER LOGOS (hidden when empty) */}
+      {approvedCustomers.length > 0 && (
+        <LogoSlider
+          logos={approvedCustomers}
+          speedSec={animationSettings?.logoMarqueeSpeedSec ?? 34}
         />
+      )}
 
-        <div className="container-editorial flex min-h-[calc(86vh-80px)] flex-col justify-center py-10 sm:py-14 lg:py-16">
-          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-6">
-            <div className="order-1 lg:col-span-5">
-              <p className="font-mono text-xs font-medium tracking-[0.06em] text-[#5846E8] dark:text-[#8979FF]">
-                {heroEyebrow}
-              </p>
-
-              <h1 className="hero-title mt-5 text-[#101114] dark:text-[#F5F6F8]">
-                <span className="block">{heroLine1}</span>
-                <span className="block text-[#626875] dark:text-[#9CA3AF]">{heroLine2}</span>
-              </h1>
-
-              <motion.p
-                initial={{ opacity: 0.92, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                className="editorial-body mt-6 max-w-lg text-[#626875] dark:text-[#9CA3AF]"
-              >
-                {heroDescription}
-              </motion.p>
-
-              <motion.div
-                initial={{ opacity: 0.92, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-                className="mt-8 flex flex-wrap items-center gap-3"
-              >
-                <Button asChild size="lg" variant="primaryDark">
-                  <Link href={heroPrimaryHref}>
-                    <span>{heroPrimaryLabel}</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </Button>
-                <Button asChild size="lg" variant="outline">
-                  <Link href={heroSecondaryHref}>
-                    <span>{heroSecondaryLabel}</span>
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </Button>
-              </motion.div>
-
-              <div className="mt-10 hidden items-center gap-6 border-t border-[#E7E8EE] pt-6 dark:border-[#242730] lg:flex">
-                {scholastica && (
-                  <Link
-                    href={`/products/${scholastica.slug}`}
-                    onMouseEnter={() => setHeroActiveSlug('scholastica-erp')}
-                    onMouseLeave={() => setHeroActiveSlug(null)}
-                    onFocus={() => setHeroActiveSlug('scholastica-erp')}
-                    onBlur={() => setHeroActiveSlug(null)}
-                    className={cn(
-                      'group inline-flex items-center gap-2 text-sm font-medium transition-colors',
-                      heroActiveSlug === 'scholastica-erp'
-                        ? 'text-[#407BFF]'
-                        : 'text-[#626875] hover:text-[#407BFF] dark:text-[#9CA3AF] dark:hover:text-[#60A5FA]'
-                    )}
-                  >
-                    <GraduationCap className="h-4 w-4 text-[#407BFF]" aria-hidden="true" />
-                    <span>{scholastica.name}</span>
-                  </Link>
-                )}
-                {workventory && (
-                  <Link
-                    href={`/products/${workventory.slug}`}
-                    onMouseEnter={() => setHeroActiveSlug('workventory')}
-                    onMouseLeave={() => setHeroActiveSlug(null)}
-                    onFocus={() => setHeroActiveSlug('workventory')}
-                    onBlur={() => setHeroActiveSlug(null)}
-                    className={cn(
-                      'group inline-flex items-center gap-2 text-sm font-medium transition-colors',
-                      heroActiveSlug === 'workventory'
-                        ? 'text-[#059669] dark:text-[#34D399]'
-                        : 'text-[#626875] hover:text-[#059669] dark:text-[#9CA3AF] dark:hover:text-[#34D399]'
-                    )}
-                  >
-                    <Users className="h-4 w-4 text-[#10B981]" aria-hidden="true" />
-                    <span>{workventory.name}</span>
-                  </Link>
-                )}
-              </div>
-            </div>
-
-            <div className="order-2 lg:col-span-7">
-              <HeroEcosystem3D
-                products={products}
-                activeProductSlug={heroActiveSlug}
-                onActiveProductChange={setHeroActiveSlug}
-              />
-
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-3 lg:hidden">
-                {scholastica && (
-                  <Link
-                    href={`/products/${scholastica.slug}`}
-                    onClick={() => setHeroActiveSlug('scholastica-erp')}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#E7E8EE] bg-white px-4 py-2 text-sm font-medium text-[#101114] dark:border-[#242730] dark:bg-[#111318] dark:text-[#F5F6F8]"
-                  >
-                    <GraduationCap className="h-4 w-4 text-[#407BFF]" aria-hidden="true" />
-                    <span>{scholastica.name}</span>
-                  </Link>
-                )}
-                {workventory && (
-                  <Link
-                    href={`/products/${workventory.slug}`}
-                    onClick={() => setHeroActiveSlug('workventory')}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#E7E8EE] bg-white px-4 py-2 text-sm font-medium text-[#101114] dark:border-[#242730] dark:bg-[#111318] dark:text-[#F5F6F8]"
-                  >
-                    <Users className="h-4 w-4 text-[#10B981]" aria-hidden="true" />
-                    <span>{workventory.name}</span>
-                  </Link>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 02 — COMPANY INTRO */}
-      <section aria-labelledby="intro-heading" className="section-rhythm">
+      {/* 03. ABOUT / COMPANY PHILOSOPHY */}
+      <section aria-labelledby="about-heading" className="section-rhythm">
         <div className="container-editorial">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-5">
-              <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#5846E8] dark:text-[#8979FF]">
-                Our Philosophy
-              </p>
-              <h2
-                id="intro-heading"
-                className="section-title mt-3 text-[#101114] dark:text-[#F5F6F8]"
-              >
-                {introHeading}
-              </h2>
-            </div>
-            <div className="lg:col-span-6 lg:col-start-7 lg:flex lg:items-end">
-              <p className="editorial-body text-[#626875] dark:text-[#9CA3AF]">
-                {introDescription}
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-14 grid grid-cols-1 gap-10 border-t border-[#E7E8EE] pt-10 dark:border-[#242730] md:grid-cols-3">
-            {HOME_COPY.intro.pillars.map((pillar) => (
-              <div key={pillar.index} className="space-y-3">
-                <span className="font-mono text-xs text-[#8A909E] dark:text-[#6B7280]">
-                  {pillar.index}
-                </span>
-                <h3 className="card-title text-[#101114] dark:text-[#F5F6F8]">
-                  {pillar.title}
-                </h3>
-                <p className="text-sm leading-relaxed text-[#626875] dark:text-[#9CA3AF]">
-                  {pillar.description}
+          <FadeInSection>
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end">
+              <div className="lg:col-span-6">
+                <p className="text-xs font-semibold uppercase tracking-[0.09em] text-[#5846E8] dark:text-[#8979FF]">
+                  About AVERIQO TECHNOLOGIES
+                </p>
+                <AnimatedHeading
+                  as="h2"
+                  className="section-title mt-3 text-[#101828] dark:text-[#F8FAFC]"
+                >
+                  <span id="about-heading">{introHeading}</span>
+                </AnimatedHeading>
+              </div>
+              <div className="lg:col-span-6">
+                <p className="editorial-body text-[#475467] dark:text-[#CBD5E1]">
+                  {introDescription}
                 </p>
               </div>
-            ))}
-          </div>
+            </div>
+
+            <div className="mt-12 grid grid-cols-1 gap-4 border-t border-[#E4E7EC] pt-8 dark:border-[#1F2937] sm:grid-cols-2 lg:grid-cols-5">
+              {ABOUT_HIGHLIGHTS.map((highlight, idx) => (
+                <div
+                  key={highlight}
+                  className="flex flex-col gap-1.5 border-l-2 border-[#5846E8]/40 pl-4 dark:border-[#8979FF]/50"
+                >
+                  <span className="text-xs font-semibold tabular-nums text-[#667085] dark:text-[#94A3B8]">
+                    0{idx + 1}
+                  </span>
+                  <p className="text-sm font-semibold leading-snug text-[#101828] dark:text-[#F8FAFC]">
+                    {highlight}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </FadeInSection>
         </div>
       </section>
 
-      {/* SECTION 03 — PRODUCT SHOWCASE (ALWAYS opacity: 1) */}
+      {/* 04. VERIFIED COMPANY STATISTICS (renders only verified database figures) */}
+      {verifiedStats.length > 0 && (
+        <section
+          aria-labelledby="verified-stats-heading"
+          className="border-y border-[#E4E7EC] bg-[#F7F9FC] py-16 dark:border-[#1F2937] dark:bg-[#0E1525]"
+        >
+          <div className="container-editorial">
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+              <h2
+                id="verified-stats-heading"
+                className="text-sm font-semibold uppercase tracking-[0.08em] text-[#475467] dark:text-[#94A3B8]"
+              >
+                Verified Operational Figures
+              </h2>
+              <Link
+                href="/our-experience"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#5846E8] hover:underline dark:text-[#8979FF]"
+              >
+                <span>View Our Experience</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="mt-8 grid grid-cols-2 gap-8 md:grid-cols-4">
+              {verifiedStats.map((stat) => (
+                <div key={stat._id || stat.id || stat.label} className="space-y-1.5">
+                  <p className="text-3xl font-bold tracking-tight text-[#101828] dark:text-[#F8FAFC] sm:text-4xl">
+                    <AnimatedCounter
+                      value={stat.value}
+                      prefix={stat.prefix || ''}
+                      suffix={stat.suffix || ''}
+                    />
+                  </p>
+                  <p className="text-sm text-[#475467] dark:text-[#94A3B8]">{stat.label}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 05. PRODUCT SHOWCASE — SCHOLASTICA ERP & WORKVENTORY WITH SCREENSHOT SLIDERS */}
       <section
-        aria-labelledby="showcase-heading"
-        className="section-rhythm border-y border-[#E7E8EE] bg-white dark:border-[#242730] dark:bg-[#0B0C11]"
+        aria-labelledby="products-showcase-heading"
+        className="section-rhythm border-b border-[#E4E7EC] bg-[#F7F9FC] dark:border-[#1F2937] dark:bg-[#0E1525]"
       >
         <div className="container-editorial">
           <div className="max-w-2xl">
-            <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#5846E8] dark:text-[#8979FF]">
+            <p className="text-xs font-semibold uppercase tracking-[0.09em] text-[#5846E8] dark:text-[#8979FF]">
               Our Software Platforms
             </p>
-            <h2
-              id="showcase-heading"
-              className="section-title mt-3 text-[#101114] dark:text-[#F5F6F8]"
+            <AnimatedHeading
+              as="h2"
+              className="section-title mt-3 text-[#101828] dark:text-[#F8FAFC]"
             >
-              Two Platforms. Designed Around Real Work.
-            </h2>
+              <span id="products-showcase-heading">Two Platforms. Designed Around Real Work.</span>
+            </AnimatedHeading>
           </div>
 
-          <div className="mt-16 space-y-24 lg:space-y-32">
+          <div className="mt-14 space-y-20 lg:space-y-28">
             {products.map((product, idx) => {
               const isScholastica = product.themeKey === 'scholastica';
               const isWorkventory = product.themeKey === 'workventory';
               const isReversed = idx % 2 === 1;
               const accentHex = isScholastica
-                ? '#407BFF'
+                ? '#2563EB'
                 : isWorkventory
-                  ? '#10B981'
+                  ? '#059669'
                   : product.accentColor || '#5846E8';
+              const platformImage = isScholastica
+                ? '/images/scholastica-platform.jpg'
+                : isWorkventory
+                  ? '/images/workventory-platform.jpg'
+                  : '/images/hero-ecosystem.jpg';
+
+              const slides = [
+                {
+                  id: `${product.slug}-dashboard`,
+                  title: `${product.name} — Interactive Workspace`,
+                  caption: 'Explore live operational views across core modules.',
+                  node: (
+                    <div
+                      className={cn(
+                        'p-2 sm:p-4',
+                        isScholastica ? 'product-stage-blue' : 'product-stage-emerald'
+                      )}
+                    >
+                      <ProductDashboardPreview
+                        product={product}
+                        interactive
+                        browserChrome
+                        showMobileOverlay={isWorkventory}
+                      />
+                    </div>
+                  ),
+                },
+                {
+                  id: `${product.slug}-overview`,
+                  title: `${product.name} — Platform Overview`,
+                  caption: product.headline,
+                  imageUrl: platformImage,
+                },
+              ];
 
               return (
                 <div
                   key={product.id || product._id || product.slug}
-                  className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14"
+                  className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12"
                 >
                   <div className={cn('lg:col-span-5', isReversed && 'lg:order-2')}>
                     <p
-                      className="font-mono text-xs uppercase tracking-[0.12em]"
+                      className="text-xs font-semibold uppercase tracking-[0.08em]"
                       style={{ color: accentHex }}
                     >
                       {product.category}
                     </p>
-                    <h3 className="mt-3 text-3xl font-semibold leading-[1.12] tracking-[-0.03em] text-[#101114] dark:text-[#F5F6F8] sm:text-4xl">
+                    <h3 className="mt-2.5 text-3xl font-bold tracking-tight text-[#101828] dark:text-[#F8FAFC] sm:text-4xl">
                       {product.name}
                     </h3>
-                    <p className="mt-1.5 text-base font-medium text-[#626875] dark:text-[#9CA3AF]">
+                    <p className="mt-1.5 text-base font-medium text-[#475467] dark:text-[#94A3B8]">
                       {product.headline}
                     </p>
-                    <p className="mt-5 text-sm leading-relaxed text-[#626875] dark:text-[#9CA3AF] sm:text-base">
+                    <p className="mt-4 text-sm leading-relaxed text-[#475467] dark:text-[#CBD5E1] sm:text-base">
                       {product.shortDescription}
                     </p>
 
-                    <ul className="mt-7 grid grid-cols-1 gap-x-6 gap-y-2.5 border-t border-[#E7E8EE] pt-6 dark:border-[#242730] sm:grid-cols-2">
+                    <ul className="mt-6 grid grid-cols-1 gap-x-5 gap-y-2.5 border-t border-[#E4E7EC] pt-5 dark:border-[#1F2937] sm:grid-cols-2">
                       {product.features.slice(0, 8).map((feat) => (
                         <li
                           key={feat}
-                          className="flex items-start gap-2 text-xs leading-snug text-[#101114] dark:text-[#E5E7EB]"
+                          className="flex items-start gap-2 text-xs leading-snug text-[#344054] dark:text-[#CBD5E1]"
                         >
                           <Check
                             className="mt-0.5 h-3.5 w-3.5 shrink-0"
@@ -356,41 +338,43 @@ export function HomeSections({
                       ))}
                     </ul>
 
-                    <div className="mt-8 flex flex-wrap items-center gap-3">
-                      <Button asChild variant={isScholastica ? 'blue' : isWorkventory ? 'emerald' : 'default'}>
-                        <Link href={`/products/${product.slug}`}>
-                          <span>Explore Product</span>
-                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                        </Link>
-                      </Button>
+                    <div className="mt-7 flex flex-wrap items-center gap-3">
+                      <Link
+                        href={`/products/${product.slug}`}
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-5 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+                        style={{ backgroundColor: accentHex }}
+                      >
+                        <span>Explore {product.name}</span>
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </Link>
 
-                      <Button asChild variant="outline">
-                        <a href={product.websiteUrl} target="_blank" rel="noopener noreferrer">
+                      {product.websiteUrl && (
+                        <a
+                          href={product.websiteUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#D0D5DD] bg-white px-4 py-2 text-sm font-semibold text-[#101828] transition-colors hover:bg-[#F7F9FC] dark:border-[#334155] dark:bg-[#111827] dark:text-[#F8FAFC]"
+                        >
                           <span>Visit Website</span>
                           <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                         </a>
-                      </Button>
+                      )}
 
-                      <Button asChild variant="ghost">
-                        <Link href={`/book-demo?product=${product.slug}`}>Request Demo</Link>
-                      </Button>
+                      <Link
+                        href={`/book-demo?product=${product.slug}`}
+                        className="inline-flex min-h-[44px] items-center px-2 text-sm font-semibold text-[#475467] hover:text-[#101828] dark:text-[#CBD5E1] dark:hover:text-white"
+                      >
+                        Request Demo
+                      </Link>
                     </div>
                   </div>
 
                   <div className={cn('lg:col-span-7', isReversed && 'lg:order-1')}>
-                    <div
-                      className={cn(
-                        'rounded-3xl p-2 sm:p-5 lg:p-6',
-                        isScholastica ? 'product-stage-blue' : 'product-stage-emerald'
-                      )}
-                    >
-                      <ProductDashboardPreview
-                        product={product}
-                        interactive
-                        browserChrome
-                        showMobileOverlay={isWorkventory}
-                      />
-                    </div>
+                    <ScreenshotSlider
+                      items={slides}
+                      accentColor={accentHex}
+                      label={`${product.name} screenshots`}
+                    />
                   </div>
                 </div>
               );
@@ -399,245 +383,325 @@ export function HomeSections({
         </div>
       </section>
 
-      {/* SECTION 04 — INTERACTIVE PRODUCT EXPERIENCE */}
+      {/* 06. INTERACTIVE PRODUCT EXPERIENCE */}
       <section aria-labelledby="experience-heading" className="section-rhythm">
         <div className="container-editorial">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#5846E8] dark:text-[#8979FF]">
+            <p className="text-xs font-semibold uppercase tracking-[0.09em] text-[#5846E8] dark:text-[#8979FF]">
               Interactive Walkthrough
             </p>
-            <h2
-              id="experience-heading"
-              className="section-title mt-3 text-[#101114] dark:text-[#F5F6F8]"
+            <AnimatedHeading
+              as="h2"
+              className="section-title mt-3 text-[#101828] dark:text-[#F8FAFC]"
             >
-              Inspect real operational workflows.
-            </h2>
-            <p className="editorial-body mt-4 text-[#626875] dark:text-[#9CA3AF]">
+              <span id="experience-heading">Inspect real operational workflows.</span>
+            </AnimatedHeading>
+            <p className="editorial-body mt-4 text-[#475467] dark:text-[#CBD5E1]">
               Switch between Scholastica ERP and Workventory modules to see how daily records stay
               connected across every team.
             </p>
           </div>
-
           <div className="mt-12">
             <HomeProductExperience products={products} />
           </div>
         </div>
       </section>
 
-      {/* SECTION 05 — WHY AVERIQO */}
+      {/* 07. 8-SERVICE IMPLEMENTATION & LIFECYCLE SHOWCASE */}
+      <section
+        aria-labelledby="services-heading"
+        className="section-rhythm border-y border-[#E4E7EC] bg-[#F7F9FC] dark:border-[#1F2937] dark:bg-[#0E1525]"
+      >
+        <div className="container-editorial">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end mb-12">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.09em] text-[#5846E8] dark:text-[#8979FF]">
+                Our Services
+              </p>
+              <AnimatedHeading
+                as="h2"
+                className="section-title mt-3 text-[#101828] dark:text-[#F8FAFC]"
+              >
+                <span id="services-heading">End-to-end support from rollout to growth.</span>
+              </AnimatedHeading>
+            </div>
+            <Link
+              href="/services"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#5846E8] hover:underline dark:text-[#8979FF] shrink-0"
+            >
+              <span>View all services</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+          <ServicesShowcase services={services} />
+        </div>
+      </section>
+
+      {/* 08. INDUSTRIES SLIDER */}
+      <section aria-labelledby="industries-heading" className="section-rhythm">
+        <div className="container-editorial">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end mb-8">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.09em] text-[#5846E8] dark:text-[#8979FF]">
+                Industries We Serve
+              </p>
+              <AnimatedHeading
+                as="h2"
+                className="section-title mt-3 text-[#101828] dark:text-[#F8FAFC]"
+              >
+                <span id="industries-heading">Built for schools and modern organisations.</span>
+              </AnimatedHeading>
+            </div>
+            <Link
+              href="/industries"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#5846E8] hover:underline dark:text-[#8979FF] shrink-0"
+            >
+              <span>Browse all industries</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+          <IndustrySlider industries={industries} />
+        </div>
+      </section>
+
+      {/* 09. WHY CHOOSE AVERIQO ACCORDION */}
       <section
         aria-labelledby="why-averiqo-heading"
-        className="section-rhythm border-t border-[#E7E8EE] dark:border-[#242730]"
+        className="section-rhythm border-y border-[#E4E7EC] bg-[#F7F9FC] dark:border-[#1F2937] dark:bg-[#0E1525]"
       >
         <div className="container-editorial">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-4">
-              <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#5846E8] dark:text-[#8979FF]">
-                Why AVERIQO
+          <div className="max-w-2xl mb-12">
+            <p className="text-xs font-semibold uppercase tracking-[0.09em] text-[#5846E8] dark:text-[#8979FF]">
+              Why Choose AVERIQO
+            </p>
+            <AnimatedHeading
+              as="h2"
+              className="section-title mt-3 text-[#101828] dark:text-[#F8FAFC]"
+            >
+              <span id="why-averiqo-heading">Practical engineering built for daily teams.</span>
+            </AnimatedHeading>
+          </div>
+          <WhyChooseAccordion items={whyChooseItems} />
+        </div>
+      </section>
+
+      {/* 10. TESTIMONIALS (verified reviews only, clean invitation when empty) */}
+      <section aria-labelledby="reviews-heading" className="section-rhythm">
+        <div className="container-editorial">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end mb-10">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.09em] text-[#5846E8] dark:text-[#8979FF]">
+                Customer Voices
               </p>
               <h2
-                id="why-averiqo-heading"
-                className="section-title mt-3 text-[#101114] dark:text-[#F5F6F8]"
+                id="reviews-heading"
+                className="section-title mt-3 text-[#101828] dark:text-[#F8FAFC]"
               >
-                Engineered to endure daily use.
+                {verifiedTestimonials.length > 0
+                  ? 'Verified feedback from active teams.'
+                  : 'Verified reviews, moderated before publication.'}
               </h2>
-              <p className="mt-4 text-sm leading-relaxed text-[#626875] dark:text-[#9CA3AF]">
-                Thoughtful defaults, clean data models, and continuous maintenance for teams that
-                rely on software every morning.
-              </p>
             </div>
-
-            <div className="lg:col-span-8">
-              <div className="grid grid-cols-1 border-t border-[#E7E8EE] dark:border-[#242730] sm:grid-cols-2">
-                {HOME_COPY.whyAveriqo.map((item, idx) => (
-                  <div
-                    key={item.title}
-                    className={cn(
-                      'border-b border-[#E7E8EE] py-7 dark:border-[#242730]',
-                      idx % 2 === 0 ? 'sm:pr-8 sm:border-r' : 'sm:pl-8'
-                    )}
-                  >
-                    <span className="font-mono text-xs text-[#8A909E] dark:text-[#6B7280]">
-                      {item.index}
-                    </span>
-                    <h3 className="card-title mt-2 text-[#101114] dark:text-[#F5F6F8]">
-                      {item.title}
-                    </h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-[#626875] dark:text-[#9CA3AF]">
-                      {item.description}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <Link
+              href="/customer-reviews"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#5846E8] hover:underline dark:text-[#8979FF] shrink-0"
+            >
+              <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />
+              <span>{verifiedTestimonials.length > 0 ? 'All Reviews' : 'Share Your Experience'}</span>
+            </Link>
           </div>
+
+          {verifiedTestimonials.length > 0 ? (
+            <TestimonialSlider testimonials={verifiedTestimonials} />
+          ) : (
+            <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-[#E4E7EC] bg-[#F7F9FC] p-8 dark:border-[#1F2937] dark:bg-[#111827] md:flex-row md:items-center">
+              <p className="max-w-xl text-sm leading-relaxed text-[#475467] dark:text-[#CBD5E1]">
+                We only publish verified reviews submitted by real institutions and organisations
+                using Scholastica ERP or Workventory. Using our software today?
+              </p>
+              <Link
+                href="/customer-reviews#submit-review"
+                className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-lg bg-[#101828] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1D2939] dark:bg-[#F8FAFC] dark:text-[#101828]"
+              >
+                <span>Submit a Review</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 
-      {/* SECTION 06 — INDUSTRIES WE SERVE */}
+      {/* 11. PARTNERS ECOSYSTEM */}
       <section
-        aria-labelledby="industries-heading"
-        className="section-rhythm border-t border-[#E7E8EE] bg-white dark:border-[#242730] dark:bg-[#0B0C11]"
+        aria-labelledby="partners-heading"
+        className="border-y border-[#E4E7EC] bg-[#F7F9FC] py-16 dark:border-[#1F2937] dark:bg-[#0E1525]"
       >
         <div className="container-editorial">
-          <div className="max-w-2xl">
-            <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#5846E8] dark:text-[#8979FF]">
-              Industries We Serve
-            </p>
-            <h2
-              id="industries-heading"
-              className="section-title mt-3 text-[#101114] dark:text-[#F5F6F8]"
-            >
-              Built for schools and growing workforces.
-            </h2>
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.09em] text-[#5846E8] dark:text-[#8979FF]">
+                Partner Ecosystem
+              </p>
+              <h2
+                id="partners-heading"
+                className="mt-2 text-2xl font-bold tracking-tight text-[#101828] dark:text-[#F8FAFC]"
+              >
+                Collaborate with AVERIQO TECHNOLOGIES
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-[#475467] dark:text-[#CBD5E1]">
+                We welcome technology, implementation, channel, reseller and integration partners
+                supporting schools and modern organisations.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <Link
+                href="/partners"
+                className="inline-flex min-h-[42px] items-center rounded-lg border border-[#D0D5DD] bg-white px-4 py-2 text-sm font-semibold text-[#101828] hover:bg-[#F7F9FC] dark:border-[#334155] dark:bg-[#111827] dark:text-[#F8FAFC]"
+              >
+                Partner Directory
+              </Link>
+              <Link
+                href="/become-a-partner"
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#5846E8] px-5 py-2 text-sm font-semibold text-white hover:bg-[#4736D6]"
+              >
+                <Handshake className="h-4 w-4" aria-hidden="true" />
+                <span>Become a Partner</span>
+              </Link>
+            </div>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 gap-x-14 border-t border-[#E7E8EE] dark:border-[#242730] md:grid-cols-2">
-            {HOME_COPY.industries.map((ind) => {
-              const isBlue = ind.accent === 'blue';
-              return (
-                <Link
-                  key={ind.name}
-                  href={`/products/${ind.productSlug}`}
-                  className="group flex items-start justify-between gap-6 border-b border-[#E7E8EE] py-7 transition-colors hover:border-[#D5D7E1] dark:border-[#242730] dark:hover:border-[#323643]"
-                >
-                  <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <h3 className="text-lg font-semibold tracking-tight text-[#101114] dark:text-[#F5F6F8]">
-                        {ind.name}
-                      </h3>
-                      <span
-                        className={cn(
-                          'font-mono text-[11px] font-medium',
-                          isBlue ? 'text-[#407BFF]' : 'text-[#059669] dark:text-[#34D399]'
-                        )}
-                      >
-                        {ind.productName}
-                      </span>
-                    </div>
-                    <p className="text-sm leading-relaxed text-[#626875] dark:text-[#9CA3AF]">
-                      {ind.description}
-                    </p>
-                  </div>
-                  <ArrowUpRight
-                    className="mt-1 h-4 w-4 shrink-0 text-[#8A909E] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#101114] dark:text-[#6B7280] dark:group-hover:text-[#F5F6F8]"
-                    aria-hidden="true"
-                  />
-                </Link>
-              );
-            })}
-          </div>
+          {approvedPartners.length > 0 && (
+            <div className="mt-8">
+              <PartnerSlider partners={approvedPartners} />
+            </div>
+          )}
         </div>
       </section>
 
-      {/* SECTION 07 — TECHNOLOGY & EXPLODED 5-LAYER 3D ARCHITECTURE */}
+      {/* 12. CASE STUDIES (only when approved stories exist) */}
+      {approvedCaseStudies.length > 0 && (
+        <section aria-labelledby="cases-heading" className="section-rhythm">
+          <div className="container-editorial">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end mb-10">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.09em] text-[#5846E8] dark:text-[#8979FF]">
+                  Case Studies
+                </p>
+                <h2
+                  id="cases-heading"
+                  className="section-title mt-3 text-[#101828] dark:text-[#F8FAFC]"
+                >
+                  Documented customer deployments.
+                </h2>
+              </div>
+              <Link
+                href="/case-studies"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#5846E8] hover:underline dark:text-[#8979FF]"
+              >
+                <span>All case studies</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+            <CaseStudySlider studies={approvedCaseStudies} />
+          </div>
+        </section>
+      )}
+
+      {/* 13. 6-STEP IMPLEMENTATION TIMELINE */}
+      <section
+        aria-labelledby="implementation-heading"
+        className="section-rhythm border-b border-[#E4E7EC] dark:border-[#1F2937]"
+      >
+        <div className="container-editorial">
+          <div className="max-w-2xl mb-12">
+            <p className="text-xs font-semibold uppercase tracking-[0.09em] text-[#5846E8] dark:text-[#8979FF]">
+              Implementation Process
+            </p>
+            <AnimatedHeading
+              as="h2"
+              className="section-title mt-3 text-[#101828] dark:text-[#F8FAFC]"
+            >
+              <span id="implementation-heading">A structured path from discovery to launch.</span>
+            </AnimatedHeading>
+          </div>
+          <ImplementationTimeline stages={implementationStages} />
+        </div>
+      </section>
+
+      {/* 14. TECHNOLOGY & SECURITY (INTERACTIVE SVG ARCHITECTURE VISUAL) */}
       <section
         aria-labelledby="technology-heading"
-        className="section-rhythm border-t border-[#E7E8EE] dark:border-[#242730]"
+        className="section-rhythm border-b border-[#E4E7EC] bg-[#F7F9FC] dark:border-[#1F2937] dark:bg-[#0E1525]"
       >
         <div className="container-editorial">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
-            <div className="lg:col-span-5">
-              <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#5846E8] dark:text-[#8979FF]">
-                Technology &amp; Architecture
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end mb-12">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.09em] text-[#5846E8] dark:text-[#8979FF]">
+                Technology &amp; Security
               </p>
-              <h2
-                id="technology-heading"
-                className="section-title mt-3 text-[#101114] dark:text-[#F5F6F8]"
+              <AnimatedHeading
+                as="h2"
+                className="section-title mt-3 text-[#101828] dark:text-[#F8FAFC]"
               >
-                Layered for security and speed.
-              </h2>
-              <p className="editorial-body mt-4 text-[#626875] dark:text-[#9CA3AF]">
-                Every AVERIQO platform shares a disciplined five-layer stack engineered for isolated
-                multi-tenant storage, strict API contracts, and resilient field operation.
-              </p>
-
-              <dl className="mt-8 divide-y divide-[#E7E8EE] border-y border-[#E7E8EE] dark:divide-[#242730] dark:border-[#242730]">
-                {HOME_COPY.technologyLayers.map((layer) => (
-                  <div
-                    key={layer.id}
-                    className="flex items-baseline justify-between gap-4 py-3 text-sm"
-                  >
-                    <dt className="font-medium text-[#101114] dark:text-[#F5F6F8]">
-                      {layer.label}
-                    </dt>
-                    <dd className="text-right text-xs text-[#626875] dark:text-[#9CA3AF]">
-                      {layer.title}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-
-              <div className="mt-8">
-                <Button asChild variant="outline">
-                  <Link href="/technology">
-                    <span>Explore Our Technology</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </Button>
-              </div>
+                <span id="technology-heading">Layered architecture built for reliability.</span>
+              </AnimatedHeading>
             </div>
-
-            <div className="lg:col-span-7">
-              <TechNetwork3D />
-            </div>
+            <Link
+              href="/technology"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#5846E8] hover:underline dark:text-[#8979FF] shrink-0"
+            >
+              <span>Explore Technology</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
+          <TechnologyArchitectureVisual />
         </div>
       </section>
 
-      {/* SECTION 08 — VERIFIED STATISTICS */}
-      <VerifiedStatsSection stats={statistics} />
-
-      {/* SECTION 09 — CASE STUDIES */}
-      <CaseStudiesSection items={caseStudies} />
-
-      {/* SECTION 10 — TESTIMONIALS */}
-      <TestimonialsCarousel items={testimonials} />
-
-      {/* SECTION 11 — INSIGHTS & PRODUCT UPDATES */}
-      <section
-        aria-labelledby="blog-heading"
-        className="section-rhythm border-t border-[#E7E8EE] dark:border-[#242730]"
-      >
+      {/* 15. INSIGHTS & BLOG WITH LOAD MORE */}
+      <section aria-labelledby="blog-heading" className="section-rhythm">
         <div className="container-editorial">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#5846E8] dark:text-[#8979FF]">
+              <p className="text-xs font-semibold uppercase tracking-[0.09em] text-[#5846E8] dark:text-[#8979FF]">
                 Insights &amp; Updates
               </p>
               <h2
                 id="blog-heading"
-                className="section-title mt-3 text-[#101114] dark:text-[#F5F6F8]"
+                className="section-title mt-3 text-[#101828] dark:text-[#F8FAFC]"
               >
                 Notes from the product team.
               </h2>
             </div>
             <Link
               href="/blog"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#5846E8] hover:underline dark:text-[#8979FF]"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#5846E8] hover:underline dark:text-[#8979FF]"
             >
               <span>Read all articles</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 gap-x-10 gap-y-10 border-t border-[#E7E8EE] pt-10 dark:border-[#242730] md:grid-cols-3">
-            {blogs.slice(0, 3).map((post) => (
-              <article key={post.slug} className="group flex flex-col">
-                <p className="text-xs text-[#8A909E] dark:text-[#6B7280]">
+          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {visibleBlogs.map((post) => (
+              <article
+                key={post.slug}
+                className="group flex flex-col rounded-xl border border-[#E4E7EC] bg-white p-6 transition-colors hover:border-[#D0D5DD] dark:border-[#1F2937] dark:bg-[#111827]"
+              >
+                <p className="text-xs text-[#667085] dark:text-[#94A3B8]">
                   {post.category} · {post.publishedAt} · {post.readTime}
                 </p>
-                <h3 className="mt-3 text-lg font-semibold leading-snug tracking-tight text-[#101114] dark:text-[#F5F6F8]">
-                  <Link href={`/blog/${post.slug}`} className="group-hover:underline">
+                <h3 className="mt-3 text-lg font-semibold leading-snug tracking-tight text-[#101828] dark:text-[#F8FAFC]">
+                  <Link href={`/blog/${post.slug}`} className="group-hover:text-[#5846E8] dark:group-hover:text-[#8979FF]">
                     {post.title}
                   </Link>
                 </h3>
-                <p className="mt-2.5 flex-1 text-sm leading-relaxed text-[#626875] dark:text-[#9CA3AF]">
+                <p className="mt-2.5 flex-1 text-sm leading-relaxed text-[#475467] dark:text-[#CBD5E1]">
                   {post.excerpt}
                 </p>
                 <Link
                   href={`/blog/${post.slug}`}
-                  className="mt-5 inline-flex items-center gap-1.5 text-xs font-medium text-[#5846E8] dark:text-[#8979FF]"
+                  className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#5846E8] dark:text-[#8979FF]"
                 >
                   <span>Read article</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -645,30 +709,62 @@ export function HomeSections({
               </article>
             ))}
           </div>
+
+          {visibleBlogCount < blogs.length && (
+            <div className="mt-8 text-center">
+              <button
+                type="button"
+                onClick={() => setVisibleBlogCount((count) => count + 3)}
+                className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg border border-[#D0D5DD] bg-white px-6 py-2 text-sm font-semibold text-[#101828] hover:bg-[#F7F9FC] dark:border-[#334155] dark:bg-[#111827] dark:text-[#F8FAFC]"
+              >
+                Load more articles
+              </button>
+            </div>
+          )}
         </div>
       </section>
 
-      {/* SECTION 12 — FAQ */}
+      {/* 16. FAQS WITH CATEGORY FILTER */}
       <section
         aria-labelledby="faq-heading"
-        className="section-rhythm border-t border-[#E7E8EE] bg-white dark:border-[#242730] dark:bg-[#0B0C11]"
+        className="section-rhythm border-t border-[#E4E7EC] bg-[#F7F9FC] dark:border-[#1F2937] dark:bg-[#0E1525]"
       >
         <div className="container-editorial">
           <div className="mx-auto max-w-3xl">
             <div className="text-center">
-              <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#5846E8] dark:text-[#8979FF]">
+              <p className="text-xs font-semibold uppercase tracking-[0.09em] text-[#5846E8] dark:text-[#8979FF]">
                 FAQs
               </p>
               <h2
                 id="faq-heading"
-                className="section-title mt-3 text-[#101114] dark:text-[#F5F6F8]"
+                className="section-title mt-3 text-[#101828] dark:text-[#F8FAFC]"
               >
                 Frequently asked questions.
               </h2>
             </div>
 
-            <Accordion type="single" collapsible className="mt-12">
-              {faqs.map((faq, idx) => {
+            {faqCategories.length > 2 && (
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
+                {faqCategories.map((category) => (
+                  <button
+                    key={category}
+                    type="button"
+                    onClick={() => setActiveFaqCategory(category)}
+                    className={cn(
+                      'cursor-pointer rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-colors',
+                      activeFaqCategory === category
+                        ? 'border-[#5846E8] bg-[#5846E8] text-white'
+                        : 'border-[#E4E7EC] bg-white text-[#475467] hover:text-[#101828] dark:border-[#334155] dark:bg-[#111827] dark:text-[#CBD5E1]'
+                    )}
+                  >
+                    {category}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <Accordion type="single" collapsible className="mt-8">
+              {filteredFaqs.map((faq, idx) => {
                 const faqKey = faq.id || faq._id || `faq-${idx}`;
                 return (
                   <AccordionItem key={faqKey} value={faqKey}>
@@ -682,7 +778,7 @@ export function HomeSections({
             <div className="mt-8 text-center">
               <Link
                 href="/faqs"
-                className="text-sm font-medium text-[#5846E8] hover:underline dark:text-[#8979FF]"
+                className="text-sm font-semibold text-[#5846E8] hover:underline dark:text-[#8979FF]"
               >
                 View complete FAQ directory
               </Link>
@@ -691,33 +787,28 @@ export function HomeSections({
         </div>
       </section>
 
-      {/* SECTION 13 — FINAL CTA */}
-      <section className="relative overflow-hidden border-t border-[#E7E8EE] py-24 dark:border-[#242730] sm:py-32">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_55%_at_50%_50%,rgba(88,70,232,0.09),transparent_72%)] dark:bg-[radial-gradient(50%_55%_at_50%_50%,rgba(137,121,255,0.14),transparent_72%)]"
-        />
+      {/* 17. FINAL CTA */}
+      <section className="relative overflow-hidden border-t border-[#E4E7EC] bg-[#101828] py-20 text-white dark:border-[#1F2937] dark:bg-[#0B1120] sm:py-28">
         <div className="container-editorial text-center">
-          <h2 className="hero-title mx-auto max-w-3xl text-[#101114] dark:text-[#F5F6F8]">
-            Ready to simplify your operations?
-          </h2>
-          <p className="editorial-body mx-auto mt-5 max-w-xl text-[#626875] dark:text-[#9CA3AF]">
-            Schedule a focused walkthrough of Scholastica ERP or Workventory with our product
-            specialists.
+          <h2 className="hero-title mx-auto max-w-3xl text-white">{finalHeading}</h2>
+          <p className="editorial-body mx-auto mt-5 max-w-xl text-[#CBD5E1]">
+            {finalDescription}
           </p>
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3.5">
-            <Button asChild size="lg" variant="primaryDark">
-              <Link href="/book-demo">
-                <span>Book a Demo</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="outline">
-              <Link href="/products">
-                <span>Explore Our Products</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </Button>
+            <Link
+              href={homepage?.finalCta?.primaryCtaHref || '/book-demo'}
+              className="inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-[#5846E8] px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#4736D6]"
+            >
+              <span>{homepage?.finalCta?.primaryCtaLabel || 'Book a Demo'}</span>
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <Link
+              href={homepage?.finalCta?.secondaryCtaHref || '/products'}
+              className="inline-flex min-h-[48px] items-center gap-2 rounded-lg border border-white/25 bg-white/5 px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+            >
+              <span>{homepage?.finalCta?.secondaryCtaLabel || 'Explore Our Products'}</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </section>

@@ -1,183 +1,360 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { Save } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowDown, ArrowUp, History, Save, UploadCloud } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
 import { apiRequest } from '@/services/apiClient';
-import { useAdminAuth } from '@/components/admin/AdminAuthProvider';
 
-interface HomepageConfig {
-  hero: {
-    eyebrow: string;
-    headingLine1: string;
-    headingLine2: string;
-    description: string;
-    primaryCtaLabel: string;
-    primaryCtaHref: string;
-    secondaryCtaLabel: string;
-    secondaryCtaHref: string;
-  };
-  intro: {
-    heading: string;
-    description: string;
-  };
-  visibility: Record<string, boolean>;
-  finalCta: {
-    heading: string;
-    description: string;
-    primaryLabel: string;
-    primaryHref: string;
-  };
+interface HomepageRevision {
+  savedAt: string;
+  savedBy: string;
+  note?: string;
 }
 
-export default function HomepageManagementPage() {
-  const { toast } = useAdminAuth();
-  const { data } = useQuery({
+interface HomepagePayload {
+  status?: 'draft' | 'published';
+  hero?: {
+    eyebrow?: string;
+    headingLine1?: string;
+    headingLine2?: string;
+    description?: string;
+    primaryCtaLabel?: string;
+    primaryCtaHref?: string;
+    secondaryCtaLabel?: string;
+    secondaryCtaHref?: string;
+  };
+  intro?: { heading?: string; description?: string };
+  finalCta?: {
+    heading?: string;
+    description?: string;
+    primaryCtaLabel?: string;
+    primaryCtaHref?: string;
+    secondaryCtaLabel?: string;
+    secondaryCtaHref?: string;
+  };
+  sectionOrder?: string[];
+  visibility?: Record<string, boolean>;
+  mobileVisibility?: Record<string, boolean>;
+  revisions?: HomepageRevision[];
+}
+
+const DEFAULT_SECTION_ORDER = [
+  'hero',
+  'trustedBy',
+  'statistics',
+  'aboutOverview',
+  'productsShowcase',
+  'productScreenshots',
+  'services',
+  'industries',
+  'whyChooseUs',
+  'implementationProcess',
+  'technologyArchitecture',
+  'caseStudies',
+  'testimonials',
+  'partners',
+  'blogInsights',
+  'faqs',
+  'finalCta',
+];
+
+const SECTION_LABELS: Record<string, string> = {
+  hero: 'Hero Slider Banner',
+  trustedBy: 'Trusted Customer Logos',
+  statistics: 'Verified Company Statistics',
+  aboutOverview: 'About AVERIQO Overview',
+  productsShowcase: 'Flagship Products Showcase',
+  productScreenshots: 'Interactive Product Screenshots',
+  services: 'Enterprise Services',
+  industries: 'Industries We Serve',
+  whyChooseUs: 'Why Choose AVERIQO',
+  implementationProcess: 'Implementation Process',
+  technologyArchitecture: 'Technology & Security Architecture',
+  caseStudies: 'Approved Case Studies',
+  testimonials: 'Verified Customer Reviews',
+  partners: 'Partner Ecosystem',
+  blogInsights: 'Latest Blog Insights',
+  faqs: 'Frequently Asked Questions',
+  finalCta: 'Final Call To Action',
+};
+
+export default function AdminHomepagePage() {
+  const queryClient = useQueryClient();
+  const [form, setForm] = useState<HomepagePayload>({
+    sectionOrder: DEFAULT_SECTION_ORDER,
+    visibility: {},
+    mobileVisibility: {},
+  });
+  const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  const { data, isLoading } = useQuery({
     queryKey: ['admin-homepage'],
-    queryFn: () => apiRequest<HomepageConfig>('/admin/homepage'),
+    queryFn: () => apiRequest<HomepagePayload>('/admin/homepage'),
   });
 
-  const [draft, setForm] = useState<HomepageConfig | null>(null);
-  const [saving, setSaving] = useState(false);
-  const form = draft ?? data ?? null;
-
-  const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!form) return;
-    setSaving(true);
-    try {
-      await apiRequest('/admin/homepage', { method: 'PUT', body: form });
-      toast('Homepage configuration saved.');
-    } catch (err) {
-      toast(err instanceof Error ? err.message : 'Save failed', 'error');
-    } finally {
-      setSaving(false);
+  useEffect(() => {
+    if (data) {
+      const mergedOrder =
+        Array.isArray(data.sectionOrder) && data.sectionOrder.length > 0
+          ? Array.from(new Set([...data.sectionOrder, ...DEFAULT_SECTION_ORDER]))
+          : DEFAULT_SECTION_ORDER;
+      setForm({
+        ...data,
+        sectionOrder: mergedOrder,
+        visibility: data.visibility || {},
+        mobileVisibility: data.mobileVisibility || {},
+      });
     }
-  };
+  }, [data]);
+
+  const saveDraft = useMutation({
+    mutationFn: () => apiRequest('/admin/homepage', { method: 'PUT', body: form }),
+    onSuccess: () => {
+      setMsg({ type: 'ok', text: 'Homepage configuration saved.' });
+      void queryClient.invalidateQueries({ queryKey: ['admin-homepage'] });
+    },
+    onError: (e) => setMsg({ type: 'err', text: e instanceof Error ? e.message : 'Save failed.' }),
+  });
+
+  const publishLive = useMutation({
+    mutationFn: () =>
+      apiRequest('/admin/homepage/publish', {
+        method: 'POST',
+        body: { ...form, note: 'Published from Homepage Manager' },
+      }),
+    onSuccess: () => {
+      setMsg({ type: 'ok', text: 'Homepage published live with revision snapshot.' });
+      void queryClient.invalidateQueries({ queryKey: ['admin-homepage'] });
+    },
+    onError: (e) => setMsg({ type: 'err', text: e instanceof Error ? e.message : 'Publish failed.' }),
+  });
+
+  const restoreRevision = useMutation({
+    mutationFn: (revisionIndex: number) =>
+      apiRequest('/admin/homepage/restore', { method: 'POST', body: { revisionIndex } }),
+    onSuccess: () => {
+      setMsg({ type: 'ok', text: 'Revision restored.' });
+      void queryClient.invalidateQueries({ queryKey: ['admin-homepage'] });
+    },
+    onError: (e) => setMsg({ type: 'err', text: e instanceof Error ? e.message : 'Restore failed.' }),
+  });
+
+  function moveSection(index: number, delta: -1 | 1) {
+    const order = [...(form.sectionOrder || DEFAULT_SECTION_ORDER)];
+    const target = index + delta;
+    if (target < 0 || target >= order.length) return;
+    const [moved] = order.splice(index, 1);
+    order.splice(target, 0, moved);
+    setForm((prev) => ({ ...prev, sectionOrder: order }));
+  }
 
   return (
     <AdminShell
-      title="Homepage Management"
-      description="Control hero headlines, section visibility, introduction copy, and primary call-to-actions."
-    >
-      {!form ? (
-        <div className="h-48 rounded-xl bg-slate-200/40 dark:bg-white/5 animate-pulse" />
-      ) : (
-        <form onSubmit={handleSave} className="space-y-6 max-w-4xl">
-          <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#101426] p-6 space-y-4">
-            <h2 className="font-heading text-base font-semibold">Hero Banner Content</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-medium mb-1">Eyebrow Label</label>
-                <input
-                  value={form.hero.eyebrow}
-                  onChange={(e) => setForm({ ...form, hero: { ...form.hero, eyebrow: e.target.value } })}
-                  className="w-full rounded-lg border border-slate-200 dark:border-white/15 bg-transparent px-3 py-2 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium mb-1">Heading Line 1</label>
-                <input
-                  value={form.hero.headingLine1}
-                  onChange={(e) =>
-                    setForm({ ...form, hero: { ...form.hero, headingLine1: e.target.value } })
-                  }
-                  className="w-full rounded-lg border border-slate-200 dark:border-white/15 bg-transparent px-3 py-2 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium mb-1">Heading Line 2 (Gradient)</label>
-                <input
-                  value={form.hero.headingLine2}
-                  onChange={(e) =>
-                    setForm({ ...form, hero: { ...form.hero, headingLine2: e.target.value } })
-                  }
-                  className="w-full rounded-lg border border-slate-200 dark:border-white/15 bg-transparent px-3 py-2 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium mb-1">Primary CTA Label</label>
-                <input
-                  value={form.hero.primaryCtaLabel}
-                  onChange={(e) =>
-                    setForm({ ...form, hero: { ...form.hero, primaryCtaLabel: e.target.value } })
-                  }
-                  className="w-full rounded-lg border border-slate-200 dark:border-white/15 bg-transparent px-3 py-2 text-sm"
-                />
-              </div>
-            </div>
-            <div>
-              <label className="block text-xs font-medium mb-1">Hero Description</label>
-              <textarea
-                rows={3}
-                value={form.hero.description}
-                onChange={(e) =>
-                  setForm({ ...form, hero: { ...form.hero, description: e.target.value } })
-                }
-                className="w-full rounded-lg border border-slate-200 dark:border-white/15 bg-transparent px-3 py-2 text-sm"
-              />
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#101426] p-6 space-y-4">
-            <h2 className="font-heading text-base font-semibold">Homepage Section Visibility</h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-              {Object.entries(form.visibility || {}).map(([key, enabled]) => (
-                <label
-                  key={key}
-                  className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-white/10 px-3 py-2 text-xs font-medium cursor-pointer"
-                >
-                  <input
-                    type="checkbox"
-                    checked={Boolean(enabled)}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        visibility: { ...form.visibility, [key]: e.target.checked },
-                      })
-                    }
-                    className="accent-[#635BFF]"
-                  />
-                  <span className="capitalize">{key}</span>
-                </label>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#101426] p-6 space-y-4">
-            <h2 className="font-heading text-base font-semibold">Final CTA Band</h2>
-            <div>
-              <label className="block text-xs font-medium mb-1">CTA Heading</label>
-              <input
-                value={form.finalCta?.heading || ''}
-                onChange={(e) =>
-                  setForm({ ...form, finalCta: { ...form.finalCta, heading: e.target.value } })
-                }
-                className="w-full rounded-lg border border-slate-200 dark:border-white/15 bg-transparent px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium mb-1">CTA Description</label>
-              <textarea
-                rows={2}
-                value={form.finalCta?.description || ''}
-                onChange={(e) =>
-                  setForm({ ...form, finalCta: { ...form.finalCta, description: e.target.value } })
-                }
-                className="w-full rounded-lg border border-slate-200 dark:border-white/15 bg-transparent px-3 py-2 text-sm"
-              />
-            </div>
-          </div>
-
+      title="Homepage Sections"
+      description="Control section ordering, desktop/mobile visibility, inline copy, live publishing, and revision history."
+      actions={
+        <div className="flex flex-wrap items-center gap-2">
           <button
-            type="submit"
-            disabled={saving}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#635BFF] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#5249F5]"
+            type="button"
+            onClick={() => saveDraft.mutate()}
+            disabled={saveDraft.isPending}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-white/15 px-3.5 py-2 text-xs font-medium cursor-pointer"
           >
-            <Save className="h-4 w-4" /> {saving ? 'Saving…' : 'Save Homepage Settings'}
+            <Save className="h-3.5 w-3.5" /> Save Draft
           </button>
-        </form>
+          <button
+            type="button"
+            onClick={() => publishLive.mutate()}
+            disabled={publishLive.isPending}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#635BFF] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#5249F5] cursor-pointer"
+          >
+            <UploadCloud className="h-3.5 w-3.5" /> Publish Live
+          </button>
+        </div>
+      }
+    >
+      {msg && (
+        <div
+          className={`mb-4 rounded-lg border px-3.5 py-2.5 text-xs ${
+            msg.type === 'ok'
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-950/30 dark:text-emerald-200'
+              : 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-950/30 dark:text-rose-200'
+          }`}
+        >
+          {msg.text}
+        </div>
+      )}
+
+      {isLoading ? (
+        <p className="text-xs text-slate-500">Loading homepage configuration…</p>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 space-y-6">
+            <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#101426] p-5">
+              <h2 className="font-heading text-sm font-semibold mb-3">Section Order & Visibility</h2>
+              <div className="divide-y divide-slate-100 dark:divide-white/5">
+                {(form.sectionOrder || DEFAULT_SECTION_ORDER).map((key, idx) => {
+                  const desktopVisible = form.visibility?.[key] !== false;
+                  const mobileVisible = form.mobileVisibility?.[key] !== false;
+                  return (
+                    <div key={key} className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-xs">
+                      <div className="flex items-center gap-2.5">
+                        <span className="font-tech text-[10px] text-slate-400 w-5">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span className="font-medium">{SECTION_LABELS[key] || key}</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <label className="inline-flex items-center gap-1.5 text-[11px] cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={desktopVisible}
+                            onChange={(e) =>
+                              setForm((prev) => ({
+                                ...prev,
+                                visibility: { ...(prev.visibility || {}), [key]: e.target.checked },
+                              }))
+                            }
+                          />
+                          Desktop
+                        </label>
+                        <label className="inline-flex items-center gap-1.5 text-[11px] cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={mobileVisible}
+                            onChange={(e) =>
+                              setForm((prev) => ({
+                                ...prev,
+                                mobileVisibility: {
+                                  ...(prev.mobileVisibility || {}),
+                                  [key]: e.target.checked,
+                                },
+                              }))
+                            }
+                          />
+                          Mobile
+                        </label>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => moveSection(idx, -1)}
+                            disabled={idx === 0}
+                            className="rounded border border-slate-200 dark:border-white/10 p-1 disabled:opacity-30 cursor-pointer"
+                            aria-label="Move section up"
+                          >
+                            <ArrowUp className="h-3 w-3" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => moveSection(idx, 1)}
+                            disabled={idx === (form.sectionOrder || DEFAULT_SECTION_ORDER).length - 1}
+                            className="rounded border border-slate-200 dark:border-white/10 p-1 disabled:opacity-30 cursor-pointer"
+                            aria-label="Move section down"
+                          >
+                            <ArrowDown className="h-3 w-3" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#101426] p-5 space-y-4">
+              <h2 className="font-heading text-sm font-semibold">Intro & Final CTA Copy</h2>
+              <div className="grid grid-cols-1 gap-3 text-xs">
+                <div>
+                  <label className="block font-medium mb-1">Intro Heading</label>
+                  <input
+                    value={form.intro?.heading || ''}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        intro: { ...(prev.intro || {}), heading: e.target.value },
+                      }))
+                    }
+                    className="w-full rounded-lg border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0C1020] px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block font-medium mb-1">Intro Description</label>
+                  <textarea
+                    rows={2}
+                    value={form.intro?.description || ''}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        intro: { ...(prev.intro || {}), description: e.target.value },
+                      }))
+                    }
+                    className="w-full rounded-lg border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0C1020] px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block font-medium mb-1">Final CTA Heading</label>
+                  <input
+                    value={form.finalCta?.heading || ''}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        finalCta: { ...(prev.finalCta || {}), heading: e.target.value },
+                      }))
+                    }
+                    className="w-full rounded-lg border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0C1020] px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block font-medium mb-1">Final CTA Description</label>
+                  <textarea
+                    rows={2}
+                    value={form.finalCta?.description || ''}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        finalCta: { ...(prev.finalCta || {}), description: e.target.value },
+                      }))
+                    }
+                    className="w-full rounded-lg border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0C1020] px-3 py-2"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#101426] p-5 h-fit">
+            <div className="flex items-center gap-2 mb-3">
+              <History className="h-4 w-4 text-[#635BFF]" />
+              <h2 className="font-heading text-sm font-semibold">Revision History</h2>
+            </div>
+            <div className="space-y-2.5 text-xs">
+              {(form.revisions || []).map((rev, idx) => (
+                <div
+                  key={`${rev.savedAt}-${idx}`}
+                  className="rounded-lg border border-slate-100 dark:border-white/10 p-3 flex items-center justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    <p className="font-medium truncate">{rev.note || 'Snapshot'}</p>
+                    <p className="text-[10px] text-slate-500">
+                      {rev.savedBy} · {new Date(rev.savedAt).toLocaleString()}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => restoreRevision.mutate(idx)}
+                    className="shrink-0 rounded border border-slate-200 dark:border-white/15 px-2 py-1 text-[10px] font-medium hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer"
+                  >
+                    Restore
+                  </button>
+                </div>
+              ))}
+              {(form.revisions || []).length === 0 && (
+                <p className="text-slate-500 py-4 text-center">No published revisions yet.</p>
+              )}
+            </div>
+          </div>
+        </div>
       )}
     </AdminShell>
   );

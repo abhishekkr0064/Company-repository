@@ -45,6 +45,34 @@ const SiteSettingsSchema = new Schema(
       respectReducedMotion: { type: Boolean, default: true },
       mobileFallbackMode: { type: String, enum: ['auto', 'always_static', 'always_3d'], default: 'auto' },
     },
+    animationSettings: {
+      enabled: { type: Boolean, default: true },
+      heroAutoplay: { type: Boolean, default: true },
+      heroSlideDuration: { type: Number, default: 6000 },
+      heroTransitionDuration: { type: Number, default: 550 },
+      heroTransitionType: {
+        type: String,
+        enum: ['fade', 'crossfade', 'slide-left', 'slide-right', 'subtle-zoom'],
+        default: 'fade',
+      },
+      logoSliderSpeed: { type: Number, default: 34 },
+      partnerSliderSpeed: { type: Number, default: 36 },
+      testimonialSliderSpeed: { type: Number, default: 6500 },
+      productSliderSpeed: { type: Number, default: 6000 },
+      caseStudySliderSpeed: { type: Number, default: 7000 },
+      counterDuration: { type: Number, default: 950 },
+      scrollReveal: { type: Boolean, default: true },
+      mobileAnimations: { type: Boolean, default: true },
+      pauseOnHover: { type: Boolean, default: true },
+      showArrows: { type: Boolean, default: true },
+      showPagination: { type: Boolean, default: true },
+    },
+    appearance: {
+      primaryColor: { type: String, default: '#5846E8' },
+      scholasticaColor: { type: String, default: '#2563EB' },
+      workventoryColor: { type: String, default: '#059669' },
+      defaultTheme: { type: String, enum: ['light', 'dark'], default: 'light' },
+    },
     security: {
       sessionTimeoutHours: { type: Number, default: 24 },
       require2FAForAdmins: { type: Boolean, default: false },
@@ -114,6 +142,31 @@ const AnalyticsEventSchema = new Schema(
   { timestamps: true }
 );
 
+const NewsletterSubscriberSchema = new Schema(
+  {
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    name: { type: String, default: '' },
+    source: { type: String, default: 'website' },
+    utmSource: { type: String, default: '' },
+    utmMedium: { type: String, default: '' },
+    utmCampaign: { type: String, default: '' },
+    status: { type: String, enum: ['active', 'unsubscribed'], default: 'active', index: true },
+    subscribedAt: { type: Date, default: Date.now },
+  },
+  { timestamps: true }
+);
+
+const RedirectSchema = new Schema(
+  {
+    fromPath: { type: String, required: true, unique: true, trim: true },
+    toPath: { type: String, required: true, trim: true },
+    statusCode: { type: Number, enum: [301, 302], default: 301 },
+    isActive: { type: Boolean, default: true },
+    hits: { type: Number, default: 0 },
+  },
+  { timestamps: true }
+);
+
 export const SiteSettingsModel =
   mongoose.models.SiteSettings || mongoose.model('SiteSettings', SiteSettingsSchema);
 export const EmailTemplateModel =
@@ -122,3 +175,8 @@ export const SeoMetaModel = mongoose.models.SeoMeta || mongoose.model('SeoMeta',
 export const AuditLogModel = mongoose.models.AuditLog || mongoose.model('AuditLog', AuditLogSchema);
 export const AnalyticsEventModel =
   mongoose.models.AnalyticsEvent || mongoose.model('AnalyticsEvent', AnalyticsEventSchema);
+export const NewsletterSubscriberModel =
+  mongoose.models.NewsletterSubscriber ||
+  mongoose.model('NewsletterSubscriber', NewsletterSubscriberSchema);
+export const RedirectModel =
+  mongoose.models.Redirect || mongoose.model('Redirect', RedirectSchema);

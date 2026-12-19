@@ -37,7 +37,7 @@ const nextConfig: NextConfig = {
     cpus: 1,
     webpackBuildWorker: false,
   },
-  transpilePackages: ['motion', 'three', '@react-three/fiber', '@react-three/drei'],
+  transpilePackages: ['motion'],
   async rewrites() {
     return [
       {
