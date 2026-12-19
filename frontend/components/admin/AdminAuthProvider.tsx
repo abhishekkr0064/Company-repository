@@ -2,7 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { apiRequest } from '@/lib/api/client';
+import { apiRequest } from '@/services/apiClient';
 
 export interface AdminUser {
   id: string;
@@ -23,7 +23,7 @@ interface ToastItem {
 interface AdminAuthContextValue {
   user: AdminUser | null;
   loading: boolean;
-  refresh: () => Promise<void>;
+  refresh: (signal?: AbortSignal) => Promise<void>;
   logout: () => Promise<void>;
   hasPerm: (moduleName: string, action?: 'read' | 'write') => boolean;
   toast: (message: string, type?: 'success' | 'error' | 'info') => void;
@@ -57,25 +57,39 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
     }, 3600);
   }, []);
 
-  const refresh = useCallback(async () => {
-    try {
-      const res = await apiRequest<{ user: AdminUser }>('/auth/me');
-      setUser(res.user);
-    } catch {
-      setUser(null);
-      if (pathname && pathname !== '/admin/login') {
-        router.replace('/admin/login');
+  const refresh = useCallback(
+    async (signal?: AbortSignal) => {
+      try {
+        const res = await apiRequest<{ user: AdminUser }>('/auth/me', { signal });
+        if (signal?.aborted) return;
+        setUser(res.user);
+      } catch {
+        if (signal?.aborted) return;
+        setUser(null);
+        if (pathname && pathname !== '/admin/login') {
+          router.replace('/admin/login');
+        }
+      } finally {
+        if (!signal?.aborted) {
+          setLoading(false);
+        }
       }
-    } finally {
-      setLoading(false);
-    }
-  }, [pathname, router]);
+    },
+    [pathname, router]
+  );
 
   useEffect(() => {
     if (pathname === '/admin/login') {
       return;
     }
-    void refresh();
+    const controller = new AbortController();
+    const t = setTimeout(() => {
+      void refresh(controller.signal);
+    }, 0);
+    return () => {
+      clearTimeout(t);
+      controller.abort();
+    };
   }, [pathname, refresh]);
 
   const effectiveLoading = pathname === '/admin/login' ? false : loading;

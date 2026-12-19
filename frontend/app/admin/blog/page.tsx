@@ -8,7 +8,7 @@ import AdminShell from '@/components/admin/AdminShell';
 import DataTable, { type ColumnDef } from '@/components/admin/DataTable';
 import RichTextEditor from '@/components/admin/RichTextEditor';
 import ConfirmModal from '@/components/admin/ConfirmModal';
-import { apiRequest } from '@/lib/api/client';
+import { apiRequest } from '@/services/apiClient';
 import { useAdminAuth } from '@/components/admin/AdminAuthProvider';
 
 interface BlogRow {

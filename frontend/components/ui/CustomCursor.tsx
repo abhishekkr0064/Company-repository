@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { useIsClient, useMediaQuery } from '@/lib/hooks/useMediaQuery';
+import { useIsClient, useMediaQuery } from '@/hooks/useMediaQuery';
 
 export function CustomCursor() {
   const cursorRef = React.useRef<HTMLDivElement>(null);

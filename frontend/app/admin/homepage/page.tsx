@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Save } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
-import { apiRequest } from '@/lib/api/client';
+import { apiRequest } from '@/services/apiClient';
 import { useAdminAuth } from '@/components/admin/AdminAuthProvider';
 
 interface HomepageConfig {

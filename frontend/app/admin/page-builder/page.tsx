@@ -19,7 +19,7 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { Eye, EyeOff, GripVertical, History, Plus, Save, Trash2 } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
-import { apiRequest } from '@/lib/api/client';
+import { apiRequest } from '@/services/apiClient';
 import { useAdminAuth } from '@/components/admin/AdminAuthProvider';
 
 const SECTION_TYPES = [

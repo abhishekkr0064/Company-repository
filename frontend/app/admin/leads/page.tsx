@@ -1,11 +1,11 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, Kanban, Table2, Plus, MessageSquarePlus, Archive } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
 import DataTable, { type ColumnDef } from '@/components/admin/DataTable';
-import { apiRequest, getApiBaseUrl } from '@/lib/api/client';
+import { apiRequest, getApiBaseUrl } from '@/services/apiClient';
 import { useAdminAuth } from '@/components/admin/AdminAuthProvider';
 
 const LEAD_STATUSES = [
@@ -52,11 +52,14 @@ export default function AdminLeadsPage() {
     queryFn: () => apiRequest<{ items: LeadRow[] }>('/admin/leads'),
   });
 
-  const updateLead = async (id: string, body: Record<string, unknown>) => {
-    await apiRequest(`/admin/leads/${id}`, { method: 'PUT', body });
-    toast('Lead updated.');
-    await qc.invalidateQueries({ queryKey: ['admin-leads'] });
-  };
+  const updateLead = useCallback(
+    async (id: string, body: Record<string, unknown>) => {
+      await apiRequest(`/admin/leads/${id}`, { method: 'PUT', body });
+      toast('Lead updated.');
+      await qc.invalidateQueries({ queryKey: ['admin-leads'] });
+    },
+    [qc, toast]
+  );
 
   const addNote = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -141,7 +144,7 @@ export default function AdminLeadsPage() {
         ),
       },
     ],
-    []
+    [qc, toast, updateLead]
   );
 
   const exportBase = `${getApiBaseUrl()}/admin/leads/export`;

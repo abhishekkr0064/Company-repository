@@ -20,7 +20,11 @@ export class ApiRequestError extends Error {
 
 export function getApiBaseUrl(): string {
   if (typeof window === 'undefined') {
-    const serverOrigin = (process.env.API_ORIGIN || 'http://localhost:4000').replace(/\/+$/, '');
+    const serverOrigin = (
+      process.env.API_ORIGIN ||
+      process.env.BACKEND_INTERNAL_URL ||
+      'http://127.0.0.1:4000'
+    ).replace(/\/+$/, '');
     return `${serverOrigin}/api`;
   }
   const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.trim();

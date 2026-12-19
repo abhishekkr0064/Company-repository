@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Copy, Trash2, Upload } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
 import ConfirmModal from '@/components/admin/ConfirmModal';
-import { apiRequest, getApiBaseUrl } from '@/lib/api/client';
+import { apiRequest, getApiBaseUrl } from '@/services/apiClient';
 import { useAdminAuth } from '@/components/admin/AdminAuthProvider';
 
 interface MediaRow {

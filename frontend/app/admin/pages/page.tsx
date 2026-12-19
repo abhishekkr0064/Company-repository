@@ -1,13 +1,13 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Copy, Blocks, Archive, ExternalLink, Edit } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
 import DataTable, { type ColumnDef } from '@/components/admin/DataTable';
 import ConfirmModal from '@/components/admin/ConfirmModal';
-import { apiRequest } from '@/lib/api/client';
+import { apiRequest } from '@/services/apiClient';
 import { useAdminAuth } from '@/components/admin/AdminAuthProvider';
 
 interface PageRow {
@@ -78,11 +78,14 @@ export default function WebsiteManagementPage() {
     }
   };
 
-  const handleDuplicate = async (row: PageRow) => {
-    await apiRequest(`/admin/pages/${row._id}/duplicate`, { method: 'POST' });
-    toast('Page duplicated as draft.');
-    await qc.invalidateQueries({ queryKey: ['admin-pages'] });
-  };
+  const handleDuplicate = useCallback(
+    async (row: PageRow) => {
+      await apiRequest(`/admin/pages/${row._id}/duplicate`, { method: 'POST' });
+      toast('Page duplicated as draft.');
+      await qc.invalidateQueries({ queryKey: ['admin-pages'] });
+    },
+    [qc, toast]
+  );
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
@@ -166,7 +169,7 @@ export default function WebsiteManagementPage() {
         ),
       },
     ],
-    []
+    [handleDuplicate]
   );
 
   return (

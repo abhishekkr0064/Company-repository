@@ -28,7 +28,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { TiltCard } from '@/components/ui/TiltCard';
 import { HOME_COPY } from '@/data/site';
-import { IMAGE_ASSETS } from '@/lib/assets';
+import { IMAGE_ASSETS } from '@/constants/assets';
 import { cn } from '@/lib/utils';
 import type {
   BlogPost,
@@ -209,7 +209,7 @@ export function HomeSections({
 
               return (
                 <div
-                  key={product.id}
+                  key={product.id || product._id || product.slug}
                   className="gsap-product-reveal grid grid-cols-1 items-center gap-10 lg:grid-cols-12"
                 >
                   {/* Product Copy & Actions */}
@@ -555,12 +555,15 @@ export function HomeSections({
           </div>
 
           <Accordion type="single" collapsible className="mt-10">
-            {faqs.map((faq) => (
-              <AccordionItem key={faq.id} value={faq.id}>
-                <AccordionTrigger>{faq.question}</AccordionTrigger>
-                <AccordionContent>{faq.answer}</AccordionContent>
-              </AccordionItem>
-            ))}
+            {faqs.map((faq, idx) => {
+              const faqKey = faq.id || faq._id || `faq-${idx}`;
+              return (
+                <AccordionItem key={faqKey} value={faqKey}>
+                  <AccordionTrigger>{faq.question}</AccordionTrigger>
+                  <AccordionContent>{faq.answer}</AccordionContent>
+                </AccordionItem>
+              );
+            })}
           </Accordion>
 
           <div className="mt-8 text-center">

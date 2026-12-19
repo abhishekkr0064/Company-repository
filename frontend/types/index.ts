@@ -187,7 +187,7 @@ export interface JobPosting {
 
 export interface CompanyStatistic {
   _id?: string;
-  id: string;
+  id?: string;
   label: string;
   value: number;
   suffix?: string;
@@ -197,7 +197,7 @@ export interface CompanyStatistic {
 
 export interface TestimonialItem {
   _id?: string;
-  id: string;
+  id?: string;
   quote: string;
   authorName: string;
   authorRole: string;
@@ -208,7 +208,7 @@ export interface TestimonialItem {
 
 export interface FAQItem {
   _id?: string;
-  id: string;
+  id?: string;
   category: string;
   question: string;
   answer: string;

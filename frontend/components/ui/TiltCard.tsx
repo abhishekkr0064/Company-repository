@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { useMediaQuery } from '@/lib/hooks/useMediaQuery';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/lib/utils';
 
 interface TiltCardProps extends React.HTMLAttributes<HTMLDivElement> {

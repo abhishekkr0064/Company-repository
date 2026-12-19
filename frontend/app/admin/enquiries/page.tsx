@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import AdminShell from '@/components/admin/AdminShell';
 import DataTable, { type ColumnDef } from '@/components/admin/DataTable';
-import { apiRequest } from '@/lib/api/client';
+import { apiRequest } from '@/services/apiClient';
 import { useAdminAuth } from '@/components/admin/AdminAuthProvider';
 
 interface EnquiryRow {
@@ -31,11 +31,14 @@ export default function AdminEnquiriesPage() {
     queryFn: () => apiRequest<{ items: EnquiryRow[] }>('/admin/enquiries'),
   });
 
-  const updateStatus = async (id: string, status: string) => {
-    await apiRequest(`/admin/leads/${id}`, { method: 'PUT', body: { status } });
-    toast(`Enquiry marked ${status}.`);
-    await qc.invalidateQueries({ queryKey: ['admin-enquiries'] });
-  };
+  const updateStatus = useCallback(
+    async (id: string, status: string) => {
+      await apiRequest(`/admin/leads/${id}`, { method: 'PUT', body: { status } });
+      toast(`Enquiry marked ${status}.`);
+      await qc.invalidateQueries({ queryKey: ['admin-enquiries'] });
+    },
+    [qc, toast]
+  );
 
   const columns = useMemo<ColumnDef<EnquiryRow>[]>(
     () => [
@@ -88,7 +91,7 @@ export default function AdminEnquiriesPage() {
         ),
       },
     ],
-    []
+    [updateStatus]
   );
 
   return (

@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
-import { ASSETS } from '@/lib/assets';
+import { ASSETS } from '@/constants/assets';
 import { useIsHydrated, usePrefersReducedMotion } from '@/hooks/useMediaQuery';
 import { settingsService } from '@/services/settingsService';
 

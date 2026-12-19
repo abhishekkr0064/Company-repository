@@ -332,9 +332,9 @@ export function ProductDetailView({
               Verified Customer Feedback
             </h2>
             <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-              {productTestimonials.map((t) => (
+              {productTestimonials.map((t, idx) => (
                 <blockquote
-                  key={t.id}
+                  key={t.id || t._id || `${t.authorName}-${idx}`}
                   className="rounded-2xl border border-slate-200/80 bg-white p-6 dark:border-white/10 dark:bg-[#151A2E]"
                 >
                   <p className="text-sm leading-relaxed text-slate-800 dark:text-white">

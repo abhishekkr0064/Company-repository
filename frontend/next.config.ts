@@ -1,9 +1,15 @@
+import path from 'node:path';
 import type { NextConfig } from 'next';
 
-const apiOrigin = (process.env.API_ORIGIN || 'http://localhost:4000').replace(/\/+$/, '');
+const apiOrigin = (
+  process.env.API_ORIGIN ||
+  process.env.BACKEND_INTERNAL_URL ||
+  'http://127.0.0.1:4000'
+).replace(/\/+$/, '');
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  outputFileTracingRoot: path.join(__dirname),
   eslint: {
     ignoreDuringBuilds: false,
   },
@@ -27,6 +33,10 @@ const nextConfig: NextConfig = {
     ],
   },
   output: 'standalone',
+  experimental: {
+    cpus: 1,
+    webpackBuildWorker: false,
+  },
   transpilePackages: ['motion', 'three', '@react-three/fiber', '@react-three/drei'],
   async rewrites() {
     return [

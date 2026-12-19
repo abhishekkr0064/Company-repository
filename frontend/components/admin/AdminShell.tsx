@@ -47,7 +47,7 @@ import {
 import { AveriqoLogo } from '@/components/brand/AveriqoLogo';
 import { useTheme } from '@/components/providers/AppProviders';
 import { useAdminAuth } from '@/components/admin/AdminAuthProvider';
-import { apiRequest } from '@/lib/api/client';
+import { apiRequest } from '@/services/apiClient';
 import { cn } from '@/lib/utils';
 
 export interface SidebarNavItem {

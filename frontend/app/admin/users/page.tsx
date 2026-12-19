@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Shield, UserPlus } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
 import DataTable, { type ColumnDef } from '@/components/admin/DataTable';
-import { apiRequest } from '@/lib/api/client';
+import { apiRequest } from '@/services/apiClient';
 import { useAdminAuth } from '@/components/admin/AdminAuthProvider';
 
 const MODULES = [
@@ -148,7 +148,7 @@ export default function AdminUsersPage() {
         ),
       },
     ],
-    [rolesData]
+    [qc, rolesData, toast]
   );
 
   return (

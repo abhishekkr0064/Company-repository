@@ -30,7 +30,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
-import { apiRequest } from '@/lib/api/client';
+import { apiRequest } from '@/services/apiClient';
 
 const COLORS = ['#635BFF', '#00D4FF', '#10B981', '#F59E0B', '#A855F7', '#EC4899'];
 

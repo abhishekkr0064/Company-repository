@@ -59,8 +59,8 @@ export function VerifiedStatsSection({ stats }: { stats: CompanyStatistic[] }) {
           Verified Platform Metrics
         </h2>
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {verified.map((stat) => (
-            <div key={stat.id} className="space-y-1">
+          {verified.map((stat, idx) => (
+            <div key={stat.id || stat._id || `${stat.label}-${idx}`} className="space-y-1">
               <p className="font-heading text-3xl font-bold text-slate-950 dark:text-white sm:text-4xl">
                 <AnimatedCounter value={stat.value} suffix={stat.suffix} />
               </p>
@@ -178,7 +178,7 @@ export function TestimonialsCarousel({ items }: { items: TestimonialItem[] }) {
 
         <AnimatePresence mode="wait">
           <motion.blockquote
-            key={current.id}
+            key={current.id || current._id || `testimonial-${index}`}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}

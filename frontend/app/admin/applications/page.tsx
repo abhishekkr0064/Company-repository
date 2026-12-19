@@ -1,11 +1,11 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, Eye } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
 import DataTable, { type ColumnDef } from '@/components/admin/DataTable';
-import { apiRequest, getApiBaseUrl } from '@/lib/api/client';
+import { apiRequest, getApiBaseUrl } from '@/services/apiClient';
 import { useAdminAuth } from '@/components/admin/AdminAuthProvider';
 
 const APP_STATUSES = ['Applied', 'Shortlisted', 'Interview Scheduled', 'Offer Sent', 'Rejected', 'Hired'];
@@ -33,11 +33,14 @@ export default function AdminApplicationsPage() {
     queryFn: () => apiRequest<{ items: ApplicationRow[] }>('/admin/applications'),
   });
 
-  const updateStatus = async (id: string, status: string) => {
-    await apiRequest(`/admin/applications/${id}`, { method: 'PUT', body: { status } });
-    toast(`Applicant status updated to ${status}.`);
-    await qc.invalidateQueries({ queryKey: ['admin-applications'] });
-  };
+  const updateStatus = useCallback(
+    async (id: string, status: string) => {
+      await apiRequest(`/admin/applications/${id}`, { method: 'PUT', body: { status } });
+      toast(`Applicant status updated to ${status}.`);
+      await qc.invalidateQueries({ queryKey: ['admin-applications'] });
+    },
+    [qc, toast]
+  );
 
   const columns = useMemo<ColumnDef<ApplicationRow>[]>(
     () => [
@@ -96,7 +99,7 @@ export default function AdminApplicationsPage() {
         ),
       },
     ],
-    []
+    [updateStatus]
   );
 
   return (

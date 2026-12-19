@@ -1,10 +1,10 @@
 import {
   CASE_STUDIES,
-  COMPANY_STATISTICS,
-  FAQS,
+  GLOBAL_FAQS,
   JOBS,
   PRODUCT_UPDATES,
   TESTIMONIALS,
+  VERIFIED_STATISTICS,
 } from '@/data/content';
 import type {
   CaseStudy,
@@ -30,8 +30,8 @@ export const pageService = {
     }
   },
   async getFaqs(): Promise<FAQItem[]> {
-    const items = await safeServerGet<FAQItem[]>('/faqs', FAQS);
-    return items.length > 0 ? items : FAQS;
+    const items = await safeServerGet<FAQItem[]>('/faqs', GLOBAL_FAQS);
+    return items.length > 0 ? items : GLOBAL_FAQS;
   },
   async getProductUpdates(): Promise<ProductUpdateItem[]> {
     const items = await safeServerGet<ProductUpdateItem[]>('/product-updates', PRODUCT_UPDATES);
@@ -50,7 +50,7 @@ export const pageService = {
   async getStatistics(): Promise<CompanyStatistic[]> {
     return safeServerGet<CompanyStatistic[]>(
       '/statistics',
-      COMPANY_STATISTICS.filter((s) => s.verified)
+      VERIFIED_STATISTICS.filter((s) => s.verified)
     );
   },
   async getTestimonials(): Promise<TestimonialItem[]> {

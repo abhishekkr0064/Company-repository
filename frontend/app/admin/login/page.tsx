@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { Lock, ShieldCheck, KeyRound, Loader2 } from 'lucide-react';
 import { AveriqoLogo } from '@/components/brand/AveriqoLogo';
 import { useAdminAuth } from '@/components/admin/AdminAuthProvider';
-import { apiRequest } from '@/lib/api/client';
+import { apiRequest } from '@/services/apiClient';
 
 function AdminLoginContent() {
   const router = useRouter();
